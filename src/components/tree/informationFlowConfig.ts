@@ -1,0 +1,18 @@
+export const informationFlowConfig = {
+  maxSignals: 13,
+  initialSignals: 7,
+  spawnIntervalMs: 1200,
+  spawnVariationMs: 850,
+  speedMin: 32,
+  speedMax: 66,
+  maxHops: 14,
+  splitChance: 0.13,
+  fadeDistance: 24,
+  pulseRadiusMin: 2.1,
+  pulseRadiusMax: 3.2,
+  junctionRadius: 2.5,
+  junctionFlashMs: 540,
+  opacityMin: 0.57,
+  opacityMax: 0.95,
+  preferredFrameMs: 32,
+} as const

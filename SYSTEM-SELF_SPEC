@@ -53,3 +53,4 @@ Référence établie à partir du code et des ressources présents dans `C:\syst
 | Documents artistiques existants | `public/SYSTEM_SELF_projet_artistique.pdf`, `public/SYSTEM_SELF_collaboration_artistique.pdf` | Sources documentaires à examiner séparément si leurs contenus doivent être repris. |
 
 **Dépendances observées.** Le projet courant utilise React 19, React DOM, TypeScript, Vite et Tailwind CSS 4 (`package.json`, `vite.config.ts`, `src/globals.css`). Les fonctions de connexion, journal, classements et présence dépendent de Supabase (`@supabase/supabase-js`, `src/lib/supabase.ts`) et de code applicatif ; les éléments graphiques statiques et les textes peuvent être extraits sans reproduire ces services. Les PDF et captures à la racine sont des ressources ou références, sans preuve qu'ils soient tous rendus dans l'interface actuelle.
+
