@@ -128,3 +128,13 @@
   .site-shell--static-directory .mode-switcher { margin-top:1.5cm; }
   .site-shell--static-directory .mode-view--static .directory { transform:translateY(-1cm); }
 }
+@media(max-width:700px) {
+  .site-shell--home .landing-practices,
+  .site-shell--home .landing-topics { display:none; }
+  .site-shell--home .landing-heading { margin-left:0; text-align:left; }
+  .site-shell--home .landing h1 { text-align:left; font-size:calc(clamp(25px,9vw,66px) + 2px); }
+  .site-shell--home .landing .hero-title--en { font-size:calc(clamp(25px,9vw,72px) + 2px) !important; }
+  .site-shell--home .landing-navigation { margin-left:auto; }
+  .site-shell--home .landing-navigation .eyebrow { text-align:right; }
+  .site-shell--home .mode-choices { grid-template-columns:1fr; }
+}
