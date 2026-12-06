@@ -30,10 +30,9 @@
 .site-footer a { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; }
 .site-shell--home main { display:flex; flex:1 0 auto; }
 @media(min-width:901px) { .site-shell--home .landing { transform:translateY(1cm); } }
-@media(max-width:700px) { .site-shell--home .landing { transform:none; } }
+@media(max-width:700px) { .site-shell--home .landing { transform:translateY(1cm); } }
 @media(max-width:700px) { .site-shell--home .landing-heading { position:relative; top:0; } }
-/* Temporary visual marker for the mobile home deployment. */
-@media(max-width:700px) { .site-shell--home .landing-topics { color:#fff; } }
+@media(max-width:700px) { .site-shell--home .landing-topics { color:var(--foreground); } }
 @media(max-width:700px) { .site-shell--home .landing-navigation { position:relative; top:.5cm; } }
 .landing { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:clamp(12px,3dvh,32px); flex:1; min-width:0; width:100%; padding:clamp(12px,3dvh,32px) 0 clamp(8px,1.5dvh,20px); }
 .landing-heading { align-self:center; min-width:0; }
@@ -115,9 +114,11 @@
   .site-header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; }
   .wordmark { grid-column:1; grid-row:1; justify-self:start; }
   .header-controls { display:contents; }
-  .site-header .preference-controls { display:flex; grid-column:2; grid-row:1; justify-self:end; flex-direction:row; align-items:center; flex-wrap:nowrap; gap:6px; margin:0; font-size:.34375rem; }
+  .site-header .preference-controls { display:flex; grid-column:2; grid-row:1; justify-self:end; flex-direction:row; align-items:center; flex-wrap:nowrap; gap:6px; margin:0; font-size:.6875rem; }
   .site-header .preference-controls > .text-switcher,
   .site-header .preference-controls > .theme-switcher { display:inline-flex; flex:0 0 auto; align-items:center; margin:0; padding:0; gap:2px; font-size:inherit; white-space:nowrap; }
   .site-header .preference-controls button { padding-inline:1px; min-width:12px; min-height:44px; font-size:inherit; }
   .mode-switcher { grid-column:1/-1; grid-row:3; justify-self:center; margin-top:.5cm; }
+  .site-shell--static-directory .mode-switcher { margin-top:1.5cm; }
+  .site-shell--static-directory .mode-view--static .directory { transform:translateY(-1cm); }
 }

@@ -42,6 +42,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const { language, mode, navigationOpen, setNavigationOpen } = usePreferences()
   const isHome = pathname === routes.home && !navigationOpen
+  const currentRoute = resolveRoute(pathname)
+  const isStaticDirectory = (pathname === routes.home && navigationOpen && mode === 'static') || (currentRoute?.kind === 'mode' && currentRoute.mode === 'static')
   const dynamicContact = mode === 'dynamic' && pathname === routes.content('contact', language)
   const brand = <Link className="wordmark" href={routes.home} onClick={() => setNavigationOpen(false)} aria-label={language === 'fr' ? 'SYSTEM SELF — accueil' : 'SYSTEM SELF — home'}>SYSTEM SELF</Link>
   useEffect(() => {
@@ -55,7 +57,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       : route?.kind === 'blog' ? 'Blog' : undefined
     document.title = name ? `${name} | SYSTEM SELF` : 'SYSTEM SELF | ' + (language === 'fr' ? 'Accueil' : 'Home')
   }, [pathname, language, mode, navigationOpen])
-  return <div className={`site-shell${isHome ? ' site-shell--home' : ''}`}>
+  return <div className={`site-shell${isHome ? ' site-shell--home' : ''}${isStaticDirectory ? ' site-shell--static-directory' : ''}`}>
     <a className="skip-link" href="#main-content">{language === 'fr' ? 'Aller au contenu principal' : 'Skip to main content'}</a>
     <header className="site-header">
       {dynamicContact ? <div className="contact-return-origin">{brand}<TreeReturnLink className="contact-tree-return" /></div> : brand}
