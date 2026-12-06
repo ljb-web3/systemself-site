@@ -32,6 +32,8 @@
 @media(min-width:901px) { .site-shell--home .landing { transform:translateY(1cm); } }
 @media(max-width:700px) { .site-shell--home .landing { transform:none; } }
 @media(max-width:700px) { .site-shell--home .landing-heading { position:relative; top:0; } }
+/* Temporary visual marker for the mobile home deployment. */
+@media(max-width:700px) { .site-shell--home .landing-topics { color:#fff; } }
 @media(max-width:700px) { .site-shell--home .landing-navigation { position:relative; top:.5cm; } }
 .landing { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:clamp(12px,3dvh,32px); flex:1; min-width:0; width:100%; padding:clamp(12px,3dvh,32px) 0 clamp(8px,1.5dvh,20px); }
 .landing-heading { align-self:center; min-width:0; }
@@ -110,12 +112,12 @@
   .site-footer { margin-top:2cm; grid-template-columns:1fr; justify-items:center; }
   .footer-legal,.footer-links { grid-column:1; justify-self:center; text-align:center; }
   .footer-links { justify-content:center; }
-  .site-shell .site-header { display:flex; flex-direction:column; align-items:stretch; gap:0; }
-  .site-header > .wordmark,.site-header > .contact-return-origin { order:0; align-self:flex-start; }
-  .site-header > .header-controls { order:1; display:flex; flex-direction:column; align-items:stretch; width:100%; }
-  .site-header .preference-controls { order:0; display:flex; flex-direction:row; justify-content:flex-start; align-items:center; flex-wrap:nowrap; align-self:flex-start; gap:12px; margin:0; font-size:.6875rem; }
+  .site-header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; }
+  .wordmark { grid-column:1; grid-row:1; justify-self:start; }
+  .header-controls { display:contents; }
+  .site-header .preference-controls { display:flex; grid-column:2; grid-row:1; justify-self:end; flex-direction:row; align-items:center; flex-wrap:nowrap; gap:6px; margin:0; font-size:.34375rem; }
   .site-header .preference-controls > .text-switcher,
-  .site-header .preference-controls > .theme-switcher { display:inline-flex; flex:0 0 auto; align-items:center; margin:0; padding:0; gap:4px; font-size:inherit; white-space:nowrap; }
-  .site-header .preference-controls button { padding-inline:2px; min-width:24px; min-height:44px; font-size:inherit; }
-  .site-header .mode-switcher { order:1; align-self:center; margin-top:.5cm; }
+  .site-header .preference-controls > .theme-switcher { display:inline-flex; flex:0 0 auto; align-items:center; margin:0; padding:0; gap:2px; font-size:inherit; white-space:nowrap; }
+  .site-header .preference-controls button { padding-inline:1px; min-width:12px; min-height:44px; font-size:inherit; }
+  .mode-switcher { grid-column:1/-1; grid-row:3; justify-self:center; margin-top:.5cm; }
 }
