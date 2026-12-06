@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { experiments } from '@/content'
+import { dynamicExperiments as experiments } from '@/content/dynamic'
 import type { Experiment, Language } from '@/content/schema'
 import { ExperimentLeaf, type LeafHandle, type LeafRegistration } from './ExperimentLeaf'
 import { floatingLeavesConfig as config, leafLayout, leafPose } from './floatingLeavesConfig'

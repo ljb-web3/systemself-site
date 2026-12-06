@@ -1,4 +1,5 @@
 import type { ContentId, Language } from '@/content/schema'
+import { staticPaths, staticHref, type StaticContentId } from '@/content/static'
 
 export type NavigationMode = 'static' | 'dynamic'
 type Pair = Record<Language, string>
@@ -31,6 +32,7 @@ export type RouteMatch =
   | { kind: 'home'; language?: Language }
   | { kind: 'mode'; mode: NavigationMode; language?: Language }
   | { kind: 'content'; id: ContentId; language?: Language }
+  | { kind: 'staticContent'; id: StaticContentId; language?: Language }
   | { kind: 'history'; id: string; language?: Language }
   | { kind: 'experiment'; id: string; language?: Language }
   | { kind: 'blog'; language?: Language }
@@ -41,6 +43,10 @@ const languageFor = (pair: Pair, pathname: string): Language | undefined => pair
 export function resolveRoute(pathname: string): RouteMatch | null {
   const path = pathname.replace(/\/$/, '') || '/'
   if (path === '/') return { kind: 'home' }
+  for (const [id, pair] of Object.entries(staticPaths) as [StaticContentId, Pair][]) {
+    if (pair.fr.split('/').length > 2 && (path === pair.fr || path === pair.en)) return { kind: 'staticContent', id, language: languageFor(pair, path) }
+  }
+  if (path === '/approche/actions') return { kind: 'staticContent', id: 'actions', language: 'fr' }
   if (path === '/champs' || path === '/fields') return { kind: 'content', id: 'fields', language: path === '/champs' ? 'fr' : 'en' }
   for (const [mode, pair] of Object.entries(modePaths) as [NavigationMode, Pair][]) {
     if (path === pair.fr || path === pair.en) return { kind: 'mode', mode, language: languageFor(pair, path) }
@@ -60,7 +66,7 @@ export function resolveRoute(pathname: string): RouteMatch | null {
 
 export const routes = {
   home: '/',
-  mode: (mode: NavigationMode, language: Language) => modePaths[mode][language],
+  mode: (_mode: NavigationMode, _language: Language) => '/',
   content: (id: ContentId, language: Language) => contentPaths[id][language],
   historyEvent: (id: string, language: Language) => `${contentPaths.history[language]}/${encodeURIComponent(id)}`,
   experiment: (id: string, language: Language) => `${contentPaths.experiments[language]}/${encodeURIComponent(id)}`,
@@ -75,6 +81,7 @@ export function translatePath(pathname: string, language: Language): string {
     case 'home': return routes.home
     case 'mode': return routes.mode(match.mode, language)
     case 'content': return routes.content(match.id, language)
+    case 'staticContent': return staticHref(match.id, language)
     case 'history': return routes.historyEvent(match.id, language)
     case 'experiment': return routes.experiment(match.id, language)
     case 'blog': return routes.blog

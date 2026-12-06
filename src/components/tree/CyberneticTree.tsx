@@ -3,7 +3,8 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { Experiment, HistoryEvent, FieldId, Language } from '@/content/schema'
 import { historyEvents } from '@/content'
-import { content, experiments } from '@/content'
+import { content } from '@/content'
+import { dynamicExperiments as experiments } from '@/content/dynamic'
 import { routes } from '@/lib/routes'
 import Link from 'next/link'
 import { ui } from '@/i18n/ui'
@@ -61,7 +62,7 @@ export function TreeRoots({ language, onSelect }: { language: Language; onSelect
 
 export { TreeSoil } from './TreeSoil'
 
-export function TreeTrunk({ onMissionSelect, missionAvailable }: { onMissionSelect: () => void; missionAvailable: boolean }) {
+export function TreeTrunk({ onMissionSelect, onConceptSelect, missionAvailable }: { onMissionSelect: () => void; onConceptSelect?: () => void; missionAvailable: boolean }) {
   return <g id="tree-trunk" className="tree-trunk">
     <path id="trunk-interior" d="M600 356 V548 M592 444 H608" className="tree-path tree-path--fine" />
     <g id="trunk-communication" data-content-id="communication">
@@ -74,6 +75,11 @@ export function TreeTrunk({ onMissionSelect, missionAvailable }: { onMissionSele
     </g>
     {line('trunk-interconnect-01', 'M562 565 L638 565 M545 510 L655 510 M550 440 L650 440 M535 375 L665 375 M550 310 L650 310 M530 245 L670 245', 'tree-path tree-path--bridge')}
     {line('flow-ground-link', 'M560 646 L562 650 L638 650 L640 646 M600 650 L600 665', 'tree-path tree-path--bridge')}
+    {onConceptSelect && <foreignObject id="concept-access" x="480" y="350" width="190" height="54">
+      <button id="concept-trigger" type="button" tabIndex={-1} className="mission-trigger concept-trigger" aria-haspopup="dialog" disabled={!missionAvailable} onClick={onConceptSelect}>
+        <span className="mission-square" aria-hidden="true" /><span className="mission-label">CONCEPT</span>
+      </button>
+    </foreignObject>}
     <foreignObject id="mission-access" x={missionConfig.labelX - 50} y={missionConfig.labelY - 27} width="168" height="54">
       <button id="mission-trigger" type="button" tabIndex={-1} className="mission-trigger" aria-haspopup="dialog" disabled={!missionAvailable} onClick={onMissionSelect}>
         <span className="mission-square" aria-hidden="true" /><span className="mission-label">MISSION</span>
@@ -127,7 +133,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
   }, [])
   const [selected, setSelected] = useState<{ experiment?: Experiment; previewId?: string } | null>(null)
   const [soilConsultation, setSoilConsultation] = useState(false)
-  const [activeField, setActiveField] = useState<FieldId | null>(null)
+  const [activeField, setActiveField] = useState<FieldId | 'concept' | null>(null)
   const [keyboardTarget, setKeyboardTarget] = useState<string | null>(null)
   useEffect(() => {
     if (!keyboardTarget) return
@@ -203,6 +209,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
       <ul>
         <li><Link href={routes.content('history', language)}>{language === 'fr' ? 'Racines : histoire' : 'Roots: history'}</Link><ol>{historyEvents.map(event => <li key={event.id}><button type="button" data-tree-target={`anchor-${event.id}`} aria-controls={`anchor-${event.id}`} aria-haspopup="dialog" onClick={() => setHistoryEvent(event)}>{event.year} : {event.copy[language].title}</button></li>)}</ol></li>
         <li><button type="button" data-tree-target="soil-trigger" aria-controls="soil-trigger" aria-haspopup="dialog" onClick={() => setSoilConsultation(true)}>{language === 'fr' ? 'Sol : matières d’exploration' : 'Soil: exploration subjects'}</button></li>
+        <li><button type="button" data-tree-target="concept-access" aria-controls="concept-access" aria-haspopup="dialog" onClick={() => setActiveField('concept')}>{language === 'fr' ? 'Tronc : concept' : 'Trunk: concept'}</button></li>
         <li><button type="button" data-tree-target="mission-access" aria-controls="mission-access" aria-haspopup="dialog" onClick={() => setMissionPhase('opening')}>{language === 'fr' ? 'Tronc : mission' : 'Trunk: mission'}</button></li>
         <li><button type="button" data-tree-target="actions-trigger" aria-controls="actions-trigger" aria-haspopup="dialog" onClick={() => setActionsPhase('watering')}>{language === 'fr' ? 'Actions' : 'Actions'}</button></li>
         <li>{language === 'fr' ? 'Branches : vecteurs d’exploration' : 'Branches: exploration directions'}<ul>{(['art', 'emc', 'technology'] as const).map(id => { const item = content.find(entry => entry.id === id)!; return <li key={id}><button type="button" data-tree-target={`branch-${id}`} aria-controls={`branch-${id}`} aria-haspopup="dialog" onClick={() => setActiveField(id)}>{item.copy[language].title}</button></li> })}</ul></li>
@@ -212,7 +219,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
     <button className="tree-motion-toggle" type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}><span className="tree-motion-label-desktop">{language === 'fr' ? (paused ? 'Reprendre le mouvement' : 'Suspendre le mouvement') : (paused ? 'Resume motion' : 'Pause motion')}</span><span className="tree-motion-label-mobile">{language === 'fr' ? (paused ? "Reprendre l'animation" : "Suspendre l'animation") : (paused ? 'Resume animation' : 'Pause animation')}</span></button>
     <svg viewBox="0 0 1200 1640" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
       <TreeRoots language={language} onSelect={event => { if (missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle') setHistoryEvent(event) }} />
-      <TreeTrunk onMissionSelect={() => setMissionPhase('opening')} missionAvailable={missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle'} />
+      <TreeTrunk onMissionSelect={() => setMissionPhase('opening')} onConceptSelect={() => setActiveField('concept')} missionAvailable={missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle'} />
       <TreeBranches language={language} onSelect={field => { if (missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle') setActiveField(field) }} />
       <TreeLeaves />
       <TreeActions watering={actionsPhase === 'watering'} available={missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle'} onSelect={() => setActionsPhase('watering')} />

@@ -2,25 +2,25 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { content } from '@/content'
-import type { ContentId } from '@/content/schema'
+import { usePathname, useRouter } from 'next/navigation'
+import { modePaths } from '@/lib/routes'
+import { staticContent, staticGroups, staticHref } from '@/content/static'
 import { usePreferences } from '@/lib/preferences'
-import { routes } from '@/lib/routes'
-import { ui } from '@/i18n/ui'
 import { CyberneticTree } from './tree/CyberneticTree'
 
-const groups: { root: ContentId; children: ContentId[] }[] = [
-  { root: 'introduction', children: ['history'] },
-  { root: 'mission', children: ['actions'] },
-  { root: 'fields', children: ['concept'] },
-  { root: 'experiments', children: ['experiments-active', 'experiments-completed'] },
-]
+const groups = staticGroups
 
 export function ModeView({ mode }: { mode: 'static' | 'dynamic' }) {
-  const { language } = usePreferences()
+  const { language, setMode } = usePreferences()
   const pathname = usePathname()
-  const [open, setOpen] = useState<Record<string, boolean>>({ introduction: true, mission: true, fields: true, experiments: true })
+  const router = useRouter()
+  useEffect(() => {
+    if (Object.values(modePaths).some(pair => Object.values(pair).includes(pathname))) {
+      setMode(mode)
+      router.replace('/')
+    }
+  }, [pathname, mode, router, setMode])
+  const [open, setOpen] = useState<Record<string, boolean>>({ introduction: true, concept: true, fields: true, experiments: true })
 
   useEffect(() => {
     if (mode !== 'static') return
@@ -37,17 +37,17 @@ export function ModeView({ mode }: { mode: 'static' | 'dynamic' }) {
     <h1 id="mode-title" className="sr-only">{mode === 'static' ? (language === 'fr' ? 'Arborescence statique' : 'Static directory') : (language === 'fr' ? 'Arbre dynamique' : 'Dynamic tree')}</h1>
     {mode === 'static' ? <nav className="directory" aria-label={language === 'fr' ? 'Arborescence' : 'Directory'}><ul className="directory-list">
       {groups.map(({ root, children }) => {
-        const entry = content.find(item => item.id === root)!
+        const entry = { copy: staticContent[root] }
         const expanded = open[root] ?? true
         return <li className="directory-group" key={root}>
           <div className="directory-root">
             {children.length ? <button className="directory-toggle" type="button" aria-expanded={expanded} aria-controls={`directory-${root}`} aria-label={`${language === 'fr' ? (expanded ? 'Fermer' : 'Ouvrir') : (expanded ? 'Close' : 'Open')} ${entry.copy[language].navigationLabel ?? entry.copy[language].title}`} onClick={() => setOpen(current => ({ ...current, [root]: !expanded }))}><span className="directory-icon" aria-hidden="true">▣</span></button> : <span className="directory-static-icon" aria-hidden="true">▣</span>}
-            <Link className="directory-label" href={routes.content(root, language)} aria-current={pathname === routes.content(root, language) ? 'page' : undefined} onClick={rememberPosition}>{entry.copy[language].navigationLabel ?? entry.copy[language].title}</Link>
+            <Link className="directory-label" href={staticHref(root, language)} aria-current={pathname === staticHref(root, language) ? 'page' : undefined} onClick={rememberPosition}>{entry.copy[language].navigationLabel ?? entry.copy[language].title}</Link>
           </div>
           {children.length > 0 && <ul className="directory-children" id={`directory-${root}`} data-collapsed={!expanded} aria-hidden={!expanded} inert={!expanded}>
             {children.map(id => {
-              const child = content.find(item => item.id === id)!
-              return <li className="directory-child" key={id}><span className="directory-file-icon" aria-hidden="true">□</span><Link className="directory-label" href={routes.content(id, language)} onClick={rememberPosition}>{child.copy[language].navigationLabel ?? child.copy[language].title}</Link></li>
+              const child = { copy: staticContent[id] }
+              return <li className="directory-child" key={id}><span className="directory-file-icon" aria-hidden="true">□</span><Link className="directory-label" href={staticHref(id, language)} onClick={rememberPosition}>{child.copy[language].navigationLabel ?? child.copy[language].title}</Link></li>
             })}
           </ul>}
         </li>

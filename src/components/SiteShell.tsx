@@ -10,6 +10,7 @@ import { resolveRoute, routes, translatePath } from '@/lib/routes'
 import { ui } from '@/i18n/ui'
 import { ThemeSwitcher } from './ThemeSwitcher'
 import { TreeReturnLink } from './TreeReturnLink'
+import { staticContent } from '@/content/static'
 
 function LanguageSwitcher() {
   const { language, setLanguage } = usePreferences()
@@ -24,12 +25,12 @@ function LanguageSwitcher() {
 }
 
 function ModeSwitcher({ pathname }: { pathname: string }) {
-  const { language, mode, setMode } = usePreferences()
+  const { language, mode, setMode, navigationOpen } = usePreferences()
   const match = resolveRoute(pathname)
   const onContact = match?.kind === 'content' && match.id === 'contact'
   const onBlog = match?.kind === 'blog'
   const stayOnPage = onContact || onBlog
-  const active = match?.kind === 'mode' ? match.mode : stayOnPage ? mode : null
+  const active = match?.kind === 'mode' ? match.mode : stayOnPage || (pathname === '/' && navigationOpen) ? mode : null
   return <nav className="mode-switcher" aria-label={language === 'fr' ? 'Mode de navigation' : 'Navigation mode'}>
     {stayOnPage ? <button type="button" aria-pressed={active === 'static'} onClick={() => setMode('static')}>{ui[language].static}</button> : <Link href={routes.mode('static', language)} aria-current={active === 'static' ? 'page' : undefined} onClick={() => setMode('static')}>{ui[language].static}</Link>}
     <span aria-hidden="true">/</span>
@@ -39,20 +40,21 @@ function ModeSwitcher({ pathname }: { pathname: string }) {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const { language, mode } = usePreferences()
-  const isHome = pathname === routes.home
+  const { language, mode, navigationOpen, setNavigationOpen } = usePreferences()
+  const isHome = pathname === routes.home && !navigationOpen
   const dynamicContact = mode === 'dynamic' && pathname === routes.content('contact', language)
-  const brand = <Link className="wordmark" href={routes.home} aria-label={language === 'fr' ? 'SYSTEM SELF — accueil' : 'SYSTEM SELF — home'}>SYSTEM SELF</Link>
+  const brand = <Link className="wordmark" href={routes.home} onClick={() => setNavigationOpen(false)} aria-label={language === 'fr' ? 'SYSTEM SELF — accueil' : 'SYSTEM SELF — home'}>SYSTEM SELF</Link>
   useEffect(() => {
     const route = resolveRoute(pathname)
-    const name = route?.kind === 'mode' ? (route.mode === 'static' ? ui[language].static : ui[language].dynamic)
-      : route?.kind === 'content' ? content.find(item => item.id === route.id)?.copy[language].title
+    const name = route?.kind === 'home' && navigationOpen ? ui[language][mode] : route?.kind === 'mode' ? (route.mode === 'static' ? ui[language].static : ui[language].dynamic)
+      : route?.kind === 'staticContent' ? staticContent[route.id][language].title
+      : route?.kind === 'content' ? (mode === 'static' && route.id in staticContent ? staticContent[route.id as keyof typeof staticContent][language].title : content.find(item => item.id === route.id)?.copy[language].title)
       : route?.kind === 'history' ? historyEvents.find(item => item.id === route.id)?.copy[language].title
       : route?.kind === 'experiment' ? experiments.find(item => item.id === route.id)?.copy[language].title
       : route?.kind === 'blogArticle' ? (() => { const article = publishedArticles().find(item => item.slug === route.id); return article && articleTitle(article, language) })()
       : route?.kind === 'blog' ? 'Blog' : undefined
     document.title = name ? `${name} | SYSTEM SELF` : 'SYSTEM SELF | ' + (language === 'fr' ? 'Accueil' : 'Home')
-  }, [pathname, language])
+  }, [pathname, language, mode, navigationOpen])
   return <div className={`site-shell${isHome ? ' site-shell--home' : ''}`}>
     <a className="skip-link" href="#main-content">{language === 'fr' ? 'Aller au contenu principal' : 'Skip to main content'}</a>
     <header className="site-header">

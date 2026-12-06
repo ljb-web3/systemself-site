@@ -9,9 +9,15 @@ import { routes } from '@/lib/routes'
 import { ui } from '@/i18n/ui'
 import { EditorialText, ExperimentChronology, ExperimentDetails, ExplorationSubjects, HistoryDetails, HistoryTimeline } from './EditorialContent'
 import { ContactTransmission } from './contact/ContactTransmission'
+import { StaticContentView, StaticDescriptionsRedirect } from './StaticContentView'
+import { staticContent, type StaticContentId } from '@/content/static'
 
 export function ContentView({ id, kind = 'content', animatedTitle = false, onBack }: { id: string; kind?: 'content' | 'history' | 'experiment'; animatedTitle?: boolean; onBack?: () => void }) {
-  const { language } = usePreferences()
+  const { language, mode } = usePreferences()
+  if (!animatedTitle && mode === 'static' && kind === 'content') {
+    if (id in staticContent) return <StaticContentView id={id as StaticContentId} />
+    if (id === 'experiments-active' || id === 'experiments-completed') return <StaticDescriptionsRedirect />
+  }
   const t = ui[language]
   const entry = content.find(item => item.id === id)
   const event = kind === 'history' ? historyEvents.find(item => item.id === id) : undefined

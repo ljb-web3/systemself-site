@@ -50,7 +50,7 @@ export function useTreeReconstruction(paused: boolean, { autoIntervalMs = 0, aut
       const tip = path.points[path.points.length - 1]
       return [`${tip.x},${tip.y}`, tip.x < 600 ? -1 : 1] as const
     }))
-    const anchors = Array.from(svg.querySelectorAll<SVGGraphicsElement>('.tree-history-anchor, #mission-access, .tree-label--branch, #tree-static-leaves .tree-leaf')).map(element => {
+    const anchors = Array.from(svg.querySelectorAll<SVGGraphicsElement>('.tree-history-anchor, #mission-access, #actions-access, #concept-access, .tree-label--branch, #tree-static-leaves .tree-leaf')).map(element => {
       const transform = element.getAttribute('transform')
       const translation = transform?.match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/)
       // Hidden responsive labels have an empty bounding box; their foreignObject
@@ -60,6 +60,14 @@ export function useTreeReconstruction(paused: boolean, { autoIntervalMs = 0, aut
         x: object.x.baseVal.value + object.width.baseVal.value / 2,
         y: object.y.baseVal.value + object.height.baseVal.value / 2,
       } : { x: 600, y: 450 }
+      // Concept follows Mission's displacement so it stays above it after a flip.
+      if (element.id === 'concept-access') {
+        const mission = svg.querySelector<SVGForeignObjectElement>('#mission-access')
+        if (mission) {
+          point.x = mission.x.baseVal.value + mission.width.baseVal.value / 2
+          point.y = mission.y.baseVal.value + mission.height.baseVal.value / 2
+        }
+      }
       return { element, point, transform, translate: element.style.translate,
         object, objectX: object?.getAttribute('x') || '0', objectY: object?.getAttribute('y') || '0',
         mobileOffset: element.style.getPropertyValue('--history-mobile-x') }

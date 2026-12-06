@@ -4,7 +4,7 @@ export const actionsConfig = { durationMs: 2800, drops: 32, fallMs: 720 } as con
 
 export function TreeActions({ watering, available, onSelect }: { watering: boolean; available: boolean; onSelect: () => void }) {
   return <g id="tree-actions">
-    <foreignObject x="480" y="490" width="190" height="54">
+    <foreignObject id="actions-access" x="480" y="490" width="190" height="54">
       <button id="actions-trigger" type="button" tabIndex={-1} className="mission-trigger actions-trigger" disabled={!available} aria-haspopup="dialog" onClick={onSelect}>
         <span className="mission-square" aria-hidden="true" /><span className="mission-label">ACTIONS</span>
       </button>

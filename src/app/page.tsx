@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { usePreferences } from '@/lib/preferences'
 import { routes } from '@/lib/routes'
 import { ui } from '@/i18n/ui'
+import { ModeView } from '@/components/ModeView'
 
 export default function Home() {
-  const { language, setMode } = usePreferences()
+  const { language, setMode, mode, navigationOpen } = usePreferences()
   const t = ui[language]
   const [wordIndex, setWordIndex] = useState(0)
   const [practiceIndex, setPracticeIndex] = useState(0)
@@ -26,6 +27,7 @@ export default function Home() {
   const practices = language === 'fr'
     ? ['artistiques', 'corporelles', 'spirituelles', 'expérimentales, sociales']
     : ['artistic', 'bodily', 'spiritual', 'social', 'experimental']
+  if (navigationOpen) return <ModeView mode={mode} />
   return <section className="landing" aria-labelledby="landing-title">
     <div className="landing-heading">
       <h1 id="landing-title" className={`hero-title hero-title--${language}`}>

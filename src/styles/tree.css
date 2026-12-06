@@ -71,7 +71,7 @@
 @keyframes mission-label-float { 0%,100% { transform:translate(0,0); } 35% { transform:translate(var(--mission-float-x),calc(var(--mission-float-y) * -1)); } 70% { transform:translate(calc(var(--mission-float-x) * -.5),var(--mission-float-y)); } }
 .cybernetic-tree[data-motion-inactive='true'] .mission-label,.cybernetic-tree[data-motion-paused='true'] .mission-label { animation-play-state:paused; }
 #mission-access { opacity:1; transition:opacity 220ms ease; }
-.cybernetic-tree:not([data-mission-phase='idle']) #mission-access { opacity:0; pointer-events:none; }
+.cybernetic-tree[data-mission-phase='open'] #mission-access { opacity:0; pointer-events:none; }
 #trunk-communication,#trunk-connection { transition:transform var(--mission-open-duration) cubic-bezier(.36,0,.2,1); }
 #trunk-communication { transform-origin:562px 650px; }
 #trunk-connection { transform-origin:638px 650px; }
