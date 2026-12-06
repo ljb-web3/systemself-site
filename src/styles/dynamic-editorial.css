@@ -1,4 +1,8 @@
 /* Consultation-only motion; static illustrations remain unchanged. */
+@media(max-width:700px) {
+  .cybernetic-tree .mission-trigger { justify-content:center; padding-inline:0; }
+  .cybernetic-tree .mission-trigger .mission-label { animation:none; }
+}
 .tree-consultation-scroll { display:contents; }
 .tree-consultation-toolbar { display:contents; }
 .tree-consultation .tree-consultation-close,

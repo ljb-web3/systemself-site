@@ -166,20 +166,10 @@ export function useTreeReconstruction(paused: boolean, { autoIntervalMs = 0, aut
       }
       if (position === 0 && from === to) restoreAnchors()
       else for (const anchor of anchors) {
-        let moved = fallLeavesAfterFlip && anchor.element.classList.contains('tree-leaf') ? {
+        const moved = fallLeavesAfterFlip && anchor.element.classList.contains('tree-leaf') ? {
           x: mix(anchor.point.x, destination(anchor.point).x, leafFallProgress),
           y: mix(anchor.point.y, destination(anchor.point).y, leafFallProgress),
         } : move(anchor.point)
-        if (mobile.matches && anchor.trunkAttachment) {
-          const [left, right] = anchor.trunkAttachment
-          const movedLeft = move(left)
-          const movedRight = move(right)
-          // Use the rendered bridge midpoint, including the animation's spatial wave.
-          moved = {
-            x: anchor.point.x + (movedLeft.x + movedRight.x - left.x - right.x) / 2,
-            y: anchor.point.y + (movedLeft.y + movedRight.y - left.y - right.y) / 2,
-          }
-        }
         if (anchor.element.classList.contains('tree-label--branch')) {
           anchor.object?.setAttribute('x', String(parseFloat(anchor.objectX) + moved.x - anchor.point.x))
           anchor.object?.setAttribute('y', String(parseFloat(anchor.objectY) + moved.y - anchor.point.y))
@@ -187,6 +177,15 @@ export function useTreeReconstruction(paused: boolean, { autoIntervalMs = 0, aut
           anchor.element.setAttribute('transform', `translate(${moved.x - anchor.point.x} ${moved.y - anchor.point.y}) ${anchor.transform || ''}`)
         }
         if (anchor.mobileOffset) anchor.element.style.setProperty('--history-mobile-x', `${parseFloat(anchor.mobileOffset) * (1 - position)}px`)
+      }
+      // Recenter the label boxes themselves, rather than preserving their old offsets.
+      // Apply in both settled states as well as throughout the transition.
+      if (mobile.matches) for (const anchor of anchors) {
+        if (!anchor.trunkAttachment || !anchor.object) continue
+        const [left, right] = anchor.trunkAttachment.map(move)
+        const originalX = parseFloat(anchor.objectX) + anchor.object.width.baseVal.value / 2
+        const originalY = parseFloat(anchor.objectY) + anchor.object.height.baseVal.value / 2
+        anchor.element.setAttribute('transform', `translate(${(left.x + right.x) / 2 - originalX} ${(left.y + right.y) / 2 - originalY}) ${anchor.transform || ''}`)
       }
       branchNetwork.paint()
     }
