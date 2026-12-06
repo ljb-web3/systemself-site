@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { readFile, mkdir } from 'node:fs/promises'
+const require = createRequire(import.meta.url)
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'C:/system-self/node_modules/playwright')
+const ids = [...(await readFile(new URL('../src/content/history.ts', import.meta.url), 'utf8')).matchAll(/\['([^']+)', \d{4},/g)].map(m => m[1])
+const browser = await chromium.launch({ channel: 'msedge', headless: true })
+const base = process.env.HISTORY_TEST_BASE_URL || 'http://localhost:3000'
+const errors = []
+await mkdir(new URL('../.validation/history/', import.meta.url), {recursive:true})
+try {
+ for (const width of [1440,390]) {
+  const page = await browser.newPage({viewport:{width,height:900}, reducedMotion:'reduce'})
+  page.on('console', m=> {if(m.type()==='error' && /hydrat|didn't match/i.test(m.text())) errors.push(m.text())})
+  page.on('pageerror', e=>errors.push(e.message))
+  for(const id of ids) {
+   await page.goto(`${base}/histoire/${id}`)
+   const figure = page.locator(`[data-animation-event="${id}"]`)
+   await figure.scrollIntoViewIfNeeded()
+   await figure.locator('.historical-animation-states').waitFor()
+   assert.equal(await figure.locator('svg').count(),3)
+   assert.equal(await figure.getAttribute('data-running'),'false')
+   assert.equal(await page.locator('body').evaluate(n=>n.scrollWidth<=innerWidth),true)
+  }
+  await page.screenshot({path:`.validation/history/static-${width}.png`,fullPage:true})
+  await page.goto(`${base}/dynamique`)
+  for (const id of ids) {
+   await page.locator(`#anchor-${id} button`).click()
+   const dialog = page.getByRole('dialog')
+   await dialog.locator(`[data-animation-event="${id}"] .historical-animation-states`).waitFor()
+   assert.equal(await dialog.locator('svg').count(),3)
+   await page.keyboard.press('Escape')
+   await dialog.waitFor({state:'detached'})
+  }
+  console.log(`PASS all ten animations in static/dynamic consultation, reduced motion, ${width}px`)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto(`${base}/histoire/2024-hypnotik-creation`)
+  const figure = page.locator('.historical-animation')
+  await figure.scrollIntoViewIfNeeded()
+  await page.waitForFunction(()=>document.querySelector('.historical-animation')?.dataset.running==='true')
+  await page.waitForTimeout(2300)
+  await figure.getByRole('button',{name:'Pause',exact:true}).click()
+  const stage = figure.locator('.historical-animation-stage')
+  const before = await stage.innerHTML()
+  await page.waitForTimeout(300)
+  assert.equal(await stage.innerHTML(),before,'pause freezes the scene')
+  await figure.getByRole('button',{name:'Rejouer',exact:true}).click()
+  assert.notEqual(await stage.innerHTML(),before,'replay resets the scene')
+  await page.waitForTimeout(500)
+  assert.equal(await figure.getAttribute('data-running'),'true')
+  await page.setViewportSize({width,height:200})
+  await page.evaluate(()=>window.scrollTo(0,0))
+  await page.waitForFunction(()=>document.querySelector('.historical-animation')?.dataset.running==='false')
+  await page.setViewportSize({width,height:900})
+  await figure.scrollIntoViewIfNeeded()
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await figure.locator('.historical-animation-states').waitFor()
+  await page.screenshot({path:`.validation/history/reduced-${width}.png`,fullPage:true})
+  console.log(`PASS pause, replay, offscreen suspension and live reduced-motion change, ${width}px`)
+  await page.close()
+ }
+ const themed = await browser.newPage({reducedMotion:'reduce'})
+ await themed.addInitScript(()=>localStorage.setItem('system-self-site-preferences',JSON.stringify({language:'en',theme:'black'})))
+ await themed.goto(`${base}/history/2026-system-self-creation`)
+ await themed.locator('.theme-switcher button:nth-of-type(2)[aria-pressed="true"]').waitFor()
+ await themed.locator('.historical-animation-states').waitFor()
+ assert.equal(await themed.locator('.historical-animation').evaluate(n=>getComputedStyle(n).color),'rgb(255, 255, 255)')
+ assert.equal(await themed.locator('.historical-animation-caption').textContent(),'System transformation')
+ await themed.close()
+ console.log('PASS English and black monochrome theme')
+ assert.deepEqual(errors,[])
+} finally { await browser.close() }

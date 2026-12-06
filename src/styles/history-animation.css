@@ -1,0 +1,19 @@
+.historical-animation { margin:clamp(24px,5vw,56px) 0; color:var(--foreground); min-width:0; }
+.historical-animation-caption { color:var(--muted-foreground); font:400 12px/1.5 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; }
+.historical-animation-description { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.historical-animation-stage { display:block; width:100%; height:auto; min-height:240px; max-height:520px; }
+.historical-animation svg { overflow:visible; }
+.historical-animation polygon,.historical-animation path,.historical-animation rect { vector-effect:non-scaling-stroke; }
+.historical-animation-controls { display:flex; justify-content:flex-end; align-items:center; gap:20px; border-top:1px solid var(--border); font:400 12px/1.5 var(--font-mono); color:var(--muted-foreground); }
+.historical-animation-controls button { border:0; background:transparent; color:inherit; min-width:44px; min-height:44px; padding:8px 0; cursor:pointer; }
+.historical-animation-controls button:hover { color:var(--foreground); }
+.historical-animation-controls button:focus-visible { outline:1px solid var(--foreground); outline-offset:4px; }
+.historical-animation-controls > span { padding:14px 0; }
+.historical-animation-states { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:28px 0; }
+.historical-animation-states svg { display:block; width:100%; height:auto; }
+.historical-animation-states span { display:block; text-align:center; font:400 12px/1.5 var(--font-mono); color:var(--muted-foreground); }
+.tree-consultation .historical-animation-stage { max-height:360px; }
+@media(max-width:600px) {
+  .historical-animation-states { grid-template-columns:1fr; }
+  .historical-animation-states svg { max-height:240px; }
+}

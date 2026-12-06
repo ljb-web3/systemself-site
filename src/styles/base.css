@@ -8,7 +8,7 @@
   --color-border: var(--border);
 }
 :root {
-  --background:#fff; --foreground:#000; --muted-foreground:#8a8a8a; --border:#e2e2e2;
+  --background:#fff; --foreground:#000; --muted-foreground:#666; --border:#949494;
   --surface:var(--background); --surface-foreground:var(--foreground);
   --icon-color:var(--foreground); --line-color:var(--border);
   --page-gutter:clamp(12px,4vw,64px);
@@ -16,7 +16,7 @@
   color-scheme:light;
 }
 :root[data-theme='black'] {
-  --background:#000; --foreground:#fff; --muted-foreground:#aaa; --border:#555;
+  --background:#000; --foreground:#fff; --muted-foreground:#aaa; --border:#777;
   color-scheme:dark;
 }
 @layer base {

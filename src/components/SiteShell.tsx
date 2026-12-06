@@ -2,11 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
+import { content, experiments, historyEvents } from '@/content'
+import { articleTitle, publishedArticles } from '@/content/blog'
 import { usePreferences } from '@/lib/preferences'
 import { resolveRoute, routes, translatePath } from '@/lib/routes'
 import { ui } from '@/i18n/ui'
 import { ThemeSwitcher } from './ThemeSwitcher'
+import { TreeReturnLink } from './TreeReturnLink'
 
 function LanguageSwitcher() {
   const { language, setLanguage } = usePreferences()
@@ -23,27 +26,43 @@ function LanguageSwitcher() {
 function ModeSwitcher({ pathname }: { pathname: string }) {
   const { language, mode, setMode } = usePreferences()
   const match = resolveRoute(pathname)
-  const active = match?.kind === 'mode' ? match.mode : mode
+  const onContact = match?.kind === 'content' && match.id === 'contact'
+  const onBlog = match?.kind === 'blog'
+  const stayOnPage = onContact || onBlog
+  const active = match?.kind === 'mode' ? match.mode : stayOnPage ? mode : null
   return <nav className="mode-switcher" aria-label={language === 'fr' ? 'Mode de navigation' : 'Navigation mode'}>
-    <Link href={routes.mode('static', language)} aria-current={active === 'static' ? 'page' : undefined} onClick={() => setMode('static')}>{ui[language].static}</Link>
+    {stayOnPage ? <button type="button" aria-pressed={active === 'static'} onClick={() => setMode('static')}>{ui[language].static}</button> : <Link href={routes.mode('static', language)} aria-current={active === 'static' ? 'page' : undefined} onClick={() => setMode('static')}>{ui[language].static}</Link>}
     <span aria-hidden="true">/</span>
-    <Link href={routes.mode('dynamic', language)} aria-current={active === 'dynamic' ? 'page' : undefined} onClick={() => setMode('dynamic')}>{ui[language].dynamic}</Link>
+    {stayOnPage ? <button type="button" aria-pressed={active === 'dynamic'} onClick={() => setMode('dynamic')}>{ui[language].dynamic}</button> : <Link href={routes.mode('dynamic', language)} aria-current={active === 'dynamic' ? 'page' : undefined} onClick={() => setMode('dynamic')}>{ui[language].dynamic}</Link>}
   </nav>
 }
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const { language } = usePreferences()
+  const { language, mode } = usePreferences()
   const isHome = pathname === routes.home
+  const dynamicContact = mode === 'dynamic' && pathname === routes.content('contact', language)
+  const brand = <Link className="wordmark" href={routes.home} aria-label={language === 'fr' ? 'SYSTEM SELF — accueil' : 'SYSTEM SELF — home'}>SYSTEM SELF</Link>
+  useEffect(() => {
+    const route = resolveRoute(pathname)
+    const name = route?.kind === 'mode' ? (route.mode === 'static' ? ui[language].static : ui[language].dynamic)
+      : route?.kind === 'content' ? content.find(item => item.id === route.id)?.copy[language].title
+      : route?.kind === 'history' ? historyEvents.find(item => item.id === route.id)?.copy[language].title
+      : route?.kind === 'experiment' ? experiments.find(item => item.id === route.id)?.copy[language].title
+      : route?.kind === 'blogArticle' ? (() => { const article = publishedArticles().find(item => item.slug === route.id); return article && articleTitle(article, language) })()
+      : route?.kind === 'blog' ? 'Blog' : undefined
+    document.title = name ? `${name} | SYSTEM SELF` : 'SYSTEM SELF | ' + (language === 'fr' ? 'Accueil' : 'Home')
+  }, [pathname, language])
   return <div className={`site-shell${isHome ? ' site-shell--home' : ''}`}>
+    <a className="skip-link" href="#main-content">{language === 'fr' ? 'Aller au contenu principal' : 'Skip to main content'}</a>
     <header className="site-header">
-      <Link className="wordmark" href={routes.home} aria-label={language === 'fr' ? 'SYSTEM SELF — accueil' : 'SYSTEM SELF — home'}>SYSTEM SELF</Link>
+      {dynamicContact ? <div className="contact-return-origin">{brand}<TreeReturnLink className="contact-tree-return" /></div> : brand}
       <div className="header-controls">
         {!isHome && <ModeSwitcher pathname={pathname} />}
         <div className="preference-controls"><LanguageSwitcher /><ThemeSwitcher /></div>
       </div>
     </header>
-    <main id="main-content">{children}</main>
-    <footer className="site-footer"><span className="footer-legal"><span className="footer-legal-desktop">{language === 'fr' ? 'Association loi 1920' : 'Association under the 1920 law'}</span><span className="footer-legal-mobile">{language === 'fr' ? 'Association loi 1901' : 'Association under the 1901 law'}</span></span><nav className="footer-links" aria-label={language === 'fr' ? 'Liens complémentaires' : 'Additional links'}><Link href={routes.blog}>BLOG</Link><Link href={routes.content('contact', language)}>CONTACT</Link></nav></footer>
+    <main id="main-content" tabIndex={-1}>{children}</main>
+    <footer className="site-footer"><span className="footer-legal"><span className="footer-legal-desktop">{language === 'fr' ? 'Association loi 1901' : 'Association under the 1901 french law'}</span><span className="footer-legal-mobile">{language === 'fr' ? 'Association loi 1901' : 'Association under the 1901 law'}</span></span><nav className="footer-links" aria-label={language === 'fr' ? 'Liens complémentaires' : 'Additional links'}><Link href={routes.blog}>BLOG</Link><Link href={routes.content('contact', language)}>CONTACT</Link></nav></footer>
   </div>
 }

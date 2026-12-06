@@ -134,6 +134,7 @@ export function InformationFlow({ paused }: { paused: boolean }) {
     }
     drawJunctions()
     const rebuild = () => { graph = buildGraph(svg); signals = []; drawJunctions(); nextSpawn = 0 }
+    svg.addEventListener('tree-geometry-settled', rebuild)
     const media = window.matchMedia('(max-width: 900px)')
     media.addEventListener('change', rebuild)
     for (let index = 0; index < config.initialSignals; index++) {
@@ -195,7 +196,7 @@ export function InformationFlow({ paused }: { paused: boolean }) {
       }
     }
     frame = requestAnimationFrame(tick)
-    return () => { cancelAnimationFrame(frame); media.removeEventListener('change', rebuild); pulses.forEach(pulse => pulse.remove()); junctionLayer.remove() }
+    return () => { cancelAnimationFrame(frame); media.removeEventListener('change', rebuild); svg.removeEventListener('tree-geometry-settled', rebuild); pulses.forEach(pulse => pulse.remove()); junctionLayer.remove() }
   }, [paused])
   return <g id="information-flow" ref={layer} aria-hidden="true" />
 }

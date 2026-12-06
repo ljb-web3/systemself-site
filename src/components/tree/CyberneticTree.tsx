@@ -1,25 +1,32 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import type { Experiment, FieldId, Language } from '@/content/schema'
+import { useEffect, useState, type CSSProperties } from 'react'
+import type { Experiment, HistoryEvent, FieldId, Language } from '@/content/schema'
 import { historyEvents } from '@/content'
+import { content, experiments } from '@/content'
+import { routes } from '@/lib/routes'
+import Link from 'next/link'
 import { ui } from '@/i18n/ui'
 import { FloatingLeaves } from './FloatingLeaves'
 import { TreeConsultation } from './TreeConsultation'
+import { TreeActions, actionsConfig } from './TreeActions'
 import { missionConfig } from './missionConfig'
 import { InformationFlow } from './InformationFlow'
+import { useTreeReconstruction } from './useTreeReconstruction'
 import { TreeSoil } from './TreeSoil'
 import { soilConfig, type SoilPhase } from './soilConfig'
 
+import { historyLayout } from './historyLayout'
+
 const line = (id: string, d: string, className = '') => <path key={id} id={id} d={d} className={className} />
 
-export function TreeRoots() {
+export function TreeRoots({ language, onSelect }: { language: Language; onSelect: (event: HistoryEvent) => void }) {
   const paths = [
     ['root-west', 'M560 646 L530 710 L455 760 L420 830 L310 882 L270 960 L160 1030 L115 1120 L42 1180'],
     ['root-east', 'M640 646 L675 715 L750 768 L785 840 L890 900 L940 985 L1050 1050 L1100 1140 L1170 1200'],
     ['root-center-west', 'M580 650 L560 790 L505 870 L530 970 L455 1060 L480 1160 L420 1260 L445 1370 L360 1480'],
     ['root-center-east', 'M620 650 L645 790 L695 880 L660 980 L740 1070 L710 1170 L790 1280 L755 1390 L830 1510'],
-    ['root-deep', 'M600 665 L600 810 L585 940 L610 1070 L585 1200 L605 1330 L580 1460 L600 1580'],
+    ['root-deep', 'M600 665 L600 810 L585 940 L610 1070 L585 1200 L605 1330 L580 1460 L600 1610'],
     ['root-west-01', 'M455 760 L350 735 L275 785 L170 770 L105 820'],
     ['root-west-02', 'M310 882 L230 875 L190 930 L85 950'],
     ['root-west-03', 'M160 1030 L205 1090 L165 1180 L65 1260'],
@@ -34,15 +41,21 @@ export function TreeRoots() {
     ['root-east-05', 'M740 1070 L840 1130 L820 1220 L900 1310 L925 1400'],
     ['root-east-06', 'M790 1280 L890 1260 L965 1335 L1030 1350 L1100 1430'],
     ['root-east-07', 'M755 1390 L690 1450 L715 1520 L800 1590'],
+    ['root-2018-link', 'M420 1260 L500 1300 L605 1330'],
     ['root-deep-01', 'M585 1200 L520 1260 L515 1340 L550 1410'],
     ['root-deep-02', 'M605 1330 L665 1390 L660 1470 L620 1540'],
   ] as const
-  // Anchors retain the editorial IDs; dates and interactions arrive in the history phase.
-  const anchorPositions = [[455, 760], [505, 870], [530, 970], [455, 1060], [480, 1160], [420, 1260], [445, 1370], [790, 1446], [600, 1580]] as const
-  const anchors = [...historyEvents].reverse().map((event, index) => ({ ...event, x: anchorPositions[index][0], y: anchorPositions[index][1] }))
-  return <g id="tree-roots" className="tree-roots" aria-label="Roots">
+  const anchors = historyEvents.map((event, index) => ({ event, ...historyLayout[index] }))
+  return <g id="tree-roots" className="tree-roots">
     {paths.map(([id, d]) => line(id, d, 'tree-path tree-path--root'))}
-    {anchors.map(event => <g key={event.id} id={`anchor-${event.id}`} className="tree-history-anchor" data-content-id={event.id} transform={`translate(${event.x} ${event.y})`}><circle r="4" /><path d="M-9 0 H9 M0 -9 V9" /></g>)}
+    {anchors.map(({ event, x, y }, index) => <g key={event.id} id={`anchor-${event.id}`} className="tree-history-anchor" data-content-id={event.id} style={{ '--history-mobile-x': `${(index % 2 === 0 ? 550 : 640) - x}px` } as CSSProperties} transform={`translate(${x} ${y})`}>
+      <path className="history-mobile-connector" d={`M0 0 H${(index % 2 === 0 ? 550 : 640) - x}`} />
+      <g className="history-access"><circle r="4" /><path d="M-9 0 H9 M0 -9 V9" />
+        <foreignObject x={index % 2 === 0 ? -82 : -10} y="-26" width="92" height="52">
+          <button type="button" tabIndex={-1} className="history-root-button" data-side={index % 2 === 0 ? 'left' : 'right'} aria-haspopup="dialog" aria-label={`${event.year}: ${event.copy[language].title}`} onClick={() => onSelect(event)}><span>{event.year}</span></button>
+        </foreignObject>
+      </g>
+    </g>)}
   </g>
 }
 
@@ -62,7 +75,7 @@ export function TreeTrunk({ onMissionSelect, missionAvailable }: { onMissionSele
     {line('trunk-interconnect-01', 'M562 565 L638 565 M545 510 L655 510 M550 440 L650 440 M535 375 L665 375 M550 310 L650 310 M530 245 L670 245', 'tree-path tree-path--bridge')}
     {line('flow-ground-link', 'M560 646 L562 650 L638 650 L640 646 M600 650 L600 665', 'tree-path tree-path--bridge')}
     <foreignObject id="mission-access" x={missionConfig.labelX - 50} y={missionConfig.labelY - 27} width="168" height="54">
-      <button id="mission-trigger" type="button" className="mission-trigger" aria-haspopup="dialog" disabled={!missionAvailable} onClick={onMissionSelect}>
+      <button id="mission-trigger" type="button" tabIndex={-1} className="mission-trigger" aria-haspopup="dialog" disabled={!missionAvailable} onClick={onMissionSelect}>
         <span className="mission-square" aria-hidden="true" /><span className="mission-label">MISSION</span>
       </button>
     </foreignObject>
@@ -81,8 +94,8 @@ export function TreeBranches({ language, onSelect }: { language: Language; onSel
     {branch.id === 'emc' && line('flow-emc-link', 'M600 250 L600 245', 'tree-path tree-path--bridge')}
     {branch.id === 'emc' && line('branch-emc-mobile-left', 'M565 120 L500 90 L460 35', 'tree-path tree-path--primary tree-path--mobile-only')}
     {line(`branch-${branch.id}-secondary`, branch.twigs, 'tree-path tree-path--secondary')}
-    <g className="tree-label tree-label--branch tree-label--wide"><foreignObject x={branch.x - 60} y={branch.y - 36} width="120" height="64"><button type="button" className="tree-branch-button" aria-haspopup="dialog" onClick={() => onSelect(branch.id)}><span>{ui[language][branch.label]}</span></button></foreignObject></g>
-    <g className="tree-label tree-label--branch tree-label--narrow"><foreignObject x={(branch.id === 'art' ? 505 : branch.id === 'technology' ? 695 : 600) - 44} y={(branch.id === 'emc' ? 90 : 230) - 36} width="88" height="64"><button type="button" className="tree-branch-button" aria-haspopup="dialog" onClick={() => onSelect(branch.id)}><span>{ui[language][branch.label]}</span></button></foreignObject></g>
+    <g className="tree-label tree-label--branch tree-label--wide"><foreignObject x={branch.x - 60} y={branch.y - 36} width="120" height="64"><button type="button" tabIndex={-1} className="tree-branch-button" aria-haspopup="dialog" onClick={() => onSelect(branch.id)}><span>{ui[language][branch.label]}</span></button></foreignObject></g>
+    <g className="tree-label tree-label--branch tree-label--narrow"><foreignObject x={(branch.id === 'art' ? 505 : branch.id === 'technology' ? 695 : 600) - 44} y={(branch.id === 'emc' ? 90 : 230) - 36} width="88" height="64"><button type="button" tabIndex={-1} className="tree-branch-button" aria-haspopup="dialog" onClick={() => onSelect(branch.id)}><span>{ui[language][branch.label]}</span></button></foreignObject></g>
   </g>)}</g>
 }
 
@@ -97,12 +110,13 @@ function LeafFragment() {
 }
 
 export function TreeLeaves() {
-  return <g id="tree-leaves" className="tree-leaves" aria-label="Leaves">
+  return <g id="tree-leaves" className="tree-leaves" aria-hidden="true">
     <g id="tree-static-leaves">{leaves.map(([x, y, angle], index) => index % 2 === 0 ? <g key={index} id={`leaf-${String(index + 1).padStart(2, '0')}`} className="tree-leaf" transform={`translate(${x} ${y}) rotate(${angle})`}><LeafFragment /></g> : null)}</g>
   </g>
 }
 
 export function CyberneticTree({ language, onExperimentSelect }: { language: Language; onExperimentSelect?: (experiment: Experiment) => void }) {
+  const [historyEvent, setHistoryEvent] = useState<HistoryEvent | null>(null)
   const [paused, setPaused] = useState(false)
   const [inactive, setInactive] = useState(false)
   useEffect(() => {
@@ -112,24 +126,32 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
     return () => document.removeEventListener('visibilitychange', update)
   }, [])
   const [selected, setSelected] = useState<{ experiment?: Experiment; previewId?: string } | null>(null)
+  const [soilConsultation, setSoilConsultation] = useState(false)
   const [activeField, setActiveField] = useState<FieldId | null>(null)
-  const [missionPhase, setMissionPhase] = useState<'idle' | 'opening' | 'open' | 'closing'>('idle')
-  const [soilPhase, setSoilPhase] = useState<SoilPhase>('idle')
-  const soilVisited = useRef(false)
+  const [keyboardTarget, setKeyboardTarget] = useState<string | null>(null)
   useEffect(() => {
-    if (soilPhase === 'idle' && soilVisited.current) document.getElementById('soil-trigger')?.focus({ preventScroll: true })
+    if (!keyboardTarget) return
+    const target = document.getElementById(keyboardTarget)
+    target?.classList.add('tree-keyboard-target')
+    return () => target?.classList.remove('tree-keyboard-target')
+  }, [keyboardTarget])
+  const [missionPhase, setMissionPhase] = useState<'idle' | 'opening' | 'open' | 'closing'>('idle')
+  const [actionsPhase, setActionsPhase] = useState<'idle' | 'watering' | 'open'>('idle')
+  useEffect(() => {
+    if (actionsPhase !== 'watering') return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(() => setActionsPhase('open'), reduced ? 0 : actionsConfig.durationMs)
+    return () => window.clearTimeout(timer)
+  }, [actionsPhase])
+  const [soilPhase, setSoilPhase] = useState<SoilPhase>('idle')
+  useEffect(() => {
+    if (soilPhase === 'open') document.querySelector('.soil-subjects')?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
     if (soilPhase !== 'opening' && soilPhase !== 'closing') return
-    soilVisited.current = true
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const duration = soilPhase === 'opening' ? soilConfig.dispersionMs : soilConfig.recompositionMs + missionConfig.terminalFadeMs
     const timer = window.setTimeout(() => setSoilPhase(soilPhase === 'opening' ? 'open' : 'idle'), reduced ? 0 : duration)
     return () => window.clearTimeout(timer)
   }, [soilPhase])
-  const missionVisited = useRef(false)
-  useEffect(() => {
-    if (missionPhase === 'idle' && missionVisited.current) document.getElementById('mission-trigger')?.focus({ preventScroll: true })
-    if (missionPhase === 'opening') missionVisited.current = true
-  }, [missionPhase])
   useEffect(() => {
     if (missionPhase !== 'opening' && missionPhase !== 'closing') return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -138,7 +160,16 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
     const timer = window.setTimeout(() => setMissionPhase(next), delay)
     return () => window.clearTimeout(timer)
   }, [missionPhase])
-  const motionPaused = paused || activeField !== null || selected !== null || missionPhase !== 'idle' || soilPhase !== 'idle'
+  const motionPaused = paused || historyEvent !== null || activeField !== null || selected !== null || soilConsultation || missionPhase !== 'idle' || actionsPhase !== 'idle'
+  const reconstruction = useTreeReconstruction(paused)
+  const [consultationReady, setConsultationReady] = useState(true)
+  const [soilPending, setSoilPending] = useState(false)
+  useEffect(() => {
+    if (soilPending && consultationReady) {
+      setSoilPending(false)
+      setSoilPhase('opening')
+    }
+  }, [soilPending, consultationReady])
   const selectExperiment = (experiment: Experiment | undefined, id: string) => {
     setSelected(experiment ? { experiment } : { previewId: id })
     if (experiment) onExperimentSelect?.(experiment)
@@ -154,20 +185,48 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
     '--mission-terminal-fade': `${missionConfig.terminalFadeMs}ms`,
     '--mission-backdrop-blur': `${missionConfig.backdropBlurPx}px`,
   } as CSSProperties
-  return <div className="cybernetic-tree" style={missionStyle} data-mission-phase={missionPhase} data-motion-paused={motionPaused} data-motion-inactive={inactive}>
-    <button className="tree-motion-toggle" type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{language === 'fr' ? (paused ? 'Reprendre le mouvement' : 'Suspendre le mouvement') : (paused ? 'Resume motion' : 'Pause motion')}</button>
-    <svg viewBox="0 0 1200 1600" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg" role="group" aria-label={language === 'fr' ? 'Arbre cybernétique et expérimentations' : 'Cybernetic tree and experiments'}>
-      <TreeRoots />
-      <TreeTrunk onMissionSelect={() => setMissionPhase('opening')} missionAvailable={missionPhase === 'idle' && soilPhase === 'idle'} />
-      <TreeBranches language={language} onSelect={field => { if (missionPhase === 'idle' && soilPhase === 'idle') setActiveField(field) }} />
+  return <div ref={reconstruction.root} className="cybernetic-tree" style={missionStyle} data-mission-phase={missionPhase} data-motion-paused={motionPaused} data-motion-inactive={inactive} onClickCapture={event => {
+    const target = event.target as Element
+    if (target.closest('.tree-consultation, .tree-motion-toggle, .tree-leaf-pagination')) return
+    if (target.closest('[disabled], [aria-disabled="true"]')) return
+    if (target.closest('svg') || target.closest('.tree-semantic-navigation button')) {
+      if (target.closest('button, [role="button"]')) setConsultationReady(false)
+      const editorial = target.closest('[data-content-id]')?.getAttribute('data-content-id')
+        || target.closest('[data-tree-target]')?.getAttribute('data-tree-target')?.replace(/^branch-/, '')
+      const completed = () => setConsultationReady(true)
+      if (editorial === 'art' || editorial === 'emc' || editorial === 'technology') reconstruction.reconnectBranches(editorial, completed)
+      else reconstruction.toggle(completed)
+    }
+  }}>
+    <p id="tree-description" className="sr-only">{language === 'fr' ? 'Arbre cybernétique : les racines représentent l’histoire du système ; le sol, les matières d’exploration ; le tronc, la mission ; les branches, les vecteurs d’exploration ; les feuilles, les expérimentations ; les impulsions, la circulation de l’information. Les contenus sont accessibles dans la navigation ci-dessous.' : 'Cybernetic tree: the roots represent the system’s history; the soil, exploration subjects; the trunk, the mission; the branches, exploration directions; the leaves, experiments; and the impulses, the flow of information. The content is available in the navigation below.'}</p>
+    <nav className="tree-semantic-navigation" aria-label={language === 'fr' ? 'Contenus de l’arbre cybernétique' : 'Cybernetic tree content'} onFocusCapture={event => setKeyboardTarget((event.target as HTMLElement).dataset.treeTarget ?? null)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setKeyboardTarget(null) }}>
+      <ul>
+        <li><Link href={routes.content('history', language)}>{language === 'fr' ? 'Racines : histoire' : 'Roots: history'}</Link><ol>{historyEvents.map(event => <li key={event.id}><button type="button" data-tree-target={`anchor-${event.id}`} aria-controls={`anchor-${event.id}`} aria-haspopup="dialog" onClick={() => setHistoryEvent(event)}>{event.year} : {event.copy[language].title}</button></li>)}</ol></li>
+        <li><button type="button" data-tree-target="soil-trigger" aria-controls="soil-trigger" aria-haspopup="dialog" onClick={() => setSoilConsultation(true)}>{language === 'fr' ? 'Sol : matières d’exploration' : 'Soil: exploration subjects'}</button></li>
+        <li><button type="button" data-tree-target="mission-access" aria-controls="mission-access" aria-haspopup="dialog" onClick={() => setMissionPhase('opening')}>{language === 'fr' ? 'Tronc : mission' : 'Trunk: mission'}</button></li>
+        <li><button type="button" data-tree-target="actions-trigger" aria-controls="actions-trigger" aria-haspopup="dialog" onClick={() => setActionsPhase('watering')}>{language === 'fr' ? 'Actions' : 'Actions'}</button></li>
+        <li>{language === 'fr' ? 'Branches : vecteurs d’exploration' : 'Branches: exploration directions'}<ul>{(['art', 'emc', 'technology'] as const).map(id => { const item = content.find(entry => entry.id === id)!; return <li key={id}><button type="button" data-tree-target={`branch-${id}`} aria-controls={`branch-${id}`} aria-haspopup="dialog" onClick={() => setActiveField(id)}>{item.copy[language].title}</button></li> })}</ul></li>
+        <li>{language === 'fr' ? 'Feuilles : expérimentations' : 'Leaves: experiments'}<ul>{experiments.length ? experiments.map(item => <li key={item.id}><button type="button" data-tree-target={`experiment-leaf-${item.id}`} aria-haspopup="dialog" onClick={() => selectExperiment(item, `experiment-leaf-${item.id}`)}>{item.copy[language].title}</button></li>) : Array.from({ length: 4 }, (_, index) => <li key={index}><button type="button" data-tree-target={`preview-leaf-${index + 1}`} aria-haspopup="dialog" onClick={() => selectExperiment(undefined, `preview-leaf-${index + 1}`)}>{language === 'fr' ? `Feuille ${index + 1} : expérimentation à documenter` : `Leaf ${index + 1}: experiment to be documented`}</button></li>)}</ul></li>
+      </ul>
+    </nav>
+    <button className="tree-motion-toggle" type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}><span className="tree-motion-label-desktop">{language === 'fr' ? (paused ? 'Reprendre le mouvement' : 'Suspendre le mouvement') : (paused ? 'Resume motion' : 'Pause motion')}</span><span className="tree-motion-label-mobile">{language === 'fr' ? (paused ? "Reprendre l'animation" : "Suspendre l'animation") : (paused ? 'Resume animation' : 'Pause animation')}</span></button>
+    <svg viewBox="0 0 1200 1640" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <TreeRoots language={language} onSelect={event => { if (missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle') setHistoryEvent(event) }} />
+      <TreeTrunk onMissionSelect={() => setMissionPhase('opening')} missionAvailable={missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle'} />
+      <TreeBranches language={language} onSelect={field => { if (missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle') setActiveField(field) }} />
       <TreeLeaves />
-      <TreeSoil language={language} phase={soilPhase} available={missionPhase === 'idle' && soilPhase === 'idle'} onSelect={() => setSoilPhase('opening')} />
+      <TreeActions watering={actionsPhase === 'watering'} available={missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle'} onSelect={() => setActionsPhase('watering')} />
+      <TreeSoil language={language} phase={soilPhase} available={missionPhase === 'idle' && soilPhase === 'idle' && actionsPhase === 'idle'} onSelect={() => setSoilPending(true)} onClose={() => setSoilPhase('closing')} />
       <InformationFlow paused={motionPaused || inactive} />
-      <FloatingLeaves language={language} paused={motionPaused} onSelect={(experiment, id) => { if (missionPhase === 'idle' && soilPhase === 'idle') selectExperiment(experiment, id) }} />
+      <FloatingLeaves language={language} paused={motionPaused} onSelect={(experiment, id) => { if (missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle') selectExperiment(experiment, id) }} />
     </svg>
+    {consultationReady && <>
+    {actionsPhase === 'open' && <TreeConsultation field="actions" language={language} onClose={() => setActionsPhase('idle')} />}
+    {historyEvent && <TreeConsultation event={historyEvent} language={language} onClose={() => setHistoryEvent(null)} />}
     {activeField && <TreeConsultation field={activeField} language={language} onClose={() => setActiveField(null)} />}
     {selected && <TreeConsultation {...selected} language={language} onClose={() => setSelected(null)} />}
+    {soilConsultation && <TreeConsultation field="subjects" language={language} onClose={() => setSoilConsultation(false)} />}
     {(missionPhase === 'open' || missionPhase === 'closing') && <TreeConsultation field="mission" language={language} closing={missionPhase === 'closing'} onClose={() => setMissionPhase('closing')} />}
-    {(soilPhase === 'open' || soilPhase === 'closing') && <TreeConsultation field="subjects" language={language} closing={soilPhase === 'closing'} onClose={() => setSoilPhase('closing')} />}
+    </>}
   </div>
 }

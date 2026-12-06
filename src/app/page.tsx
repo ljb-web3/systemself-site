@@ -45,12 +45,12 @@ export default function Home() {
       </p>
       <div className="landing-topics">{topics.map(topic => <span key={topic}>{topic}</span>)}</div>
     </div>
-    <div className="landing-navigation">
-      <p className="eyebrow">{t.selectMode}<span aria-hidden="true">_</span></p>
+    <nav className="landing-navigation" aria-labelledby="mode-selection-title">
+      <h2 id="mode-selection-title" className="eyebrow">{t.selectMode}<span aria-hidden="true">_</span></h2>
       <div className="mode-choices">
         <Link href={routes.mode('static', language)} onClick={() => setMode('static')}><strong>{t.static}</strong></Link>
         <Link href={routes.mode('dynamic', language)} onClick={() => setMode('dynamic')}><strong>{t.dynamic}</strong></Link>
       </div>
-    </div>
+    </nav>
   </section>
 }

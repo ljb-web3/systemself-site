@@ -1,29 +1,34 @@
 'use client'
 
 import Link from 'next/link'
+import { BrandText } from './BrandText'
+import { TypedText } from './TypedText'
 import { actionSections, approachIds, content, experiments, historyEvents } from '@/content'
 import { usePreferences } from '@/lib/preferences'
 import { routes } from '@/lib/routes'
 import { ui } from '@/i18n/ui'
-import { EditorialText, ExperimentChronology, ExperimentDetails, ExplorationSubjects, HistoryTimeline } from './EditorialContent'
+import { EditorialText, ExperimentChronology, ExperimentDetails, ExplorationSubjects, HistoryDetails, HistoryTimeline } from './EditorialContent'
+import { ContactTransmission } from './contact/ContactTransmission'
 
-export function ContentView({ id, kind = 'content' }: { id: string; kind?: 'content' | 'history' | 'experiment' }) {
+export function ContentView({ id, kind = 'content', animatedTitle = false, onBack }: { id: string; kind?: 'content' | 'history' | 'experiment'; animatedTitle?: boolean; onBack?: () => void }) {
   const { language } = usePreferences()
   const t = ui[language]
   const entry = content.find(item => item.id === id)
   const event = kind === 'history' ? historyEvents.find(item => item.id === id) : undefined
   const experiment = kind === 'experiment' ? experiments.find(item => item.id === id) : undefined
   if ((kind === 'content' && !entry) || (kind === 'history' && !event) || (kind === 'experiment' && !experiment)) return <article className="editorial-page"><h1>{t.pending}</h1><Link href={routes.mode('static', language)}>{t.backToTree}</Link></article>
+  if (kind === 'content' && id === 'contact') return <ContactTransmission />
 
   const title = kind === 'content' ? entry!.copy[language].title : kind === 'history' ? (event!.copy[language].title ?? String(event!.year)) : experiment!.copy[language].title
   const backHref = kind === 'history' ? routes.content('history', language) : kind === 'experiment' ? routes.content(experiment!.status === 'active' ? 'experiments-active' : 'experiments-completed', language) : routes.mode('static', language)
   const backLabel = kind === 'content' ? t.backToTree : t.back
 
   return <article className="editorial-page" data-content-id={id}>
-    <Link className="editorial-back" href={backHref}><span aria-hidden="true">←</span> {backLabel}</Link>
-    <header className="editorial-header"><h1>{title}</h1></header>
+    {onBack ? <button type="button" className="editorial-back" onClick={onBack}><span aria-hidden="true">←</span> {backLabel}</button> : <Link className="editorial-back" href={backHref}><span aria-hidden="true">←</span> {backLabel}</Link>}
+    <header className="editorial-header"><h1>{animatedTitle ? <TypedText text={title} /> : <BrandText text={title} />}</h1></header>
     {kind === 'content' && <>
-      <EditorialText entry={entry!} language={language} />
+      {id !== 'history' && <EditorialText entry={entry!} language={language} />}
+      {id === 'mission' && animatedTitle && content.filter(item => item.id === 'communication' || item.id === 'connection').map(item => <section key={item.id} className="editorial-section"><h2 className="section-label">{item.copy[language].title}</h2><EditorialText entry={item} language={language} /></section>)}
       {id === 'actions' && actionSections.map(section => <section className="editorial-section" key={section.id} aria-labelledby={`action-${section.id}`}>
         <h2 className="section-label" id={`action-${section.id}`}>{section.heading[language]}</h2>
         <div className={`action-grid action-grid--${section.id}`}>{section.items.map((itemId, index) => {
@@ -42,7 +47,7 @@ export function ContentView({ id, kind = 'content' }: { id: string; kind?: 'cont
       {id === 'contact' && <p className="editorial-placeholder">{t.contactPending}</p>}
       {['concept', 'art', 'emc', 'technology'].includes(id) && <p className="editorial-placeholder">{t.textPending}</p>}
     </>}
-    {kind === 'history' && <section className="editorial-section"><p className="editorial-lead">{event!.year}</p>{event!.copy[language].paragraphs?.map((paragraph, index) => <p className="editorial-paragraph" key={index}>{paragraph}</p>)}{!event!.copy[language].paragraphs?.length && <p className="editorial-placeholder">{t.textPending}</p>}</section>}
+    {kind === 'history' && <HistoryDetails event={event!} language={language} />}
     {kind === 'experiment' && <ExperimentDetails experiment={experiment!} language={language} />}
   </article>
 }

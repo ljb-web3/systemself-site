@@ -3,7 +3,7 @@ import type { Language } from '@/content/schema'
 export const ui = {
   fr: {
     static: 'STATIQUE', dynamic: 'DYNAMIQUE', white: 'BLANC', black: 'NOIR',
-    treeCommunication: 'COMMUNICATION', treeConnection: 'CONNEXION', treeArt: 'ART', treeEmc: 'EMC', treeTechnology: 'HCI',
+    treeCommunication: 'COMMUNICATION', treeConnection: 'CONNEXION', treeArt: 'ART', treeEmc: 'EMC', treeTechnology: 'IHM',
     back: 'Retour', backToTree: 'Retour', pending: 'Contenu à venir',
     selectMode: 'Choisir un mode de navigation',
     contactPending: 'Le formulaire de contact sera disponible après configuration.',
@@ -17,7 +17,7 @@ export const ui = {
   },
   en: {
     static: 'STATIC', dynamic: 'DYNAMIC', white: 'WHITE', black: 'BLACK',
-    treeCommunication: 'COMMUNICATION', treeConnection: 'CONNECTION', treeArt: 'ART', treeEmc: 'ASC', treeTechnology: 'HCI',
+    treeCommunication: 'COMMUNICATION', treeConnection: 'CONNECTION', treeArt: 'ART', treeEmc: 'ASC', treeTechnology: 'HMI',
     back: 'Back', backToTree: 'Back', pending: 'Content forthcoming',
     selectMode: 'Choose a navigation mode',
     contactPending: 'The contact form will be available after configuration.',

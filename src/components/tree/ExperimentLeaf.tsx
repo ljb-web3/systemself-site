@@ -26,12 +26,13 @@ export function ExperimentLeaf({ id, experiment, language, layout, register, onS
   const activate = (kind: 'hovered' | 'focused', value: boolean) => {
     if (!handle.current) return
     handle.current[kind] = value
+    if (value) handle.current.speed = 0
     if (value) handle.current.node.setAttribute('opacity', '1')
     setActive(handle.current.hovered || handle.current.focused)
   }
   return <g ref={bind} id={id} data-experiment-id={experiment?.id} data-preview={!experiment || undefined}
     className="experiment-leaf" transform={`translate(${initial.x} ${initial.y})`} opacity={initial.opacity}
-    role="button" tabIndex={0} aria-haspopup="dialog"
+    role="button" tabIndex={-1} aria-haspopup="dialog"
     aria-label={title}
     onPointerEnter={() => activate('hovered', true)} onPointerLeave={() => activate('hovered', false)}
     onFocus={() => activate('focused', true)} onBlur={() => activate('focused', false)}

@@ -61,6 +61,6 @@ export function leafPose(progress: number, layout: LeafLayout) {
     x: layout.x + Math.sin(p * Math.PI * 4) * layout.amplitude + Math.sin(p * Math.PI * 6) * layout.amplitude * .2,
     y: c.top + (bottom - c.top) * descent,
     rotation: Math.sin(p * Math.PI * 4 + layout.phase * Math.PI) * layout.rotation,
-    opacity: Math.min(1, p / c.fadeFraction, (1 - p) / c.fadeFraction) * c.opacity,
+    opacity: Math.max(.55, Math.min(1, p / c.fadeFraction, (1 - p) / c.fadeFraction)) * c.opacity,
   }
 }

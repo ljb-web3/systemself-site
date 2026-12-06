@@ -3,6 +3,21 @@ import { BlogView } from '@/components/BlogView'
 import { ContentView } from '@/components/ContentView'
 import { ModeView } from '@/components/ModeView'
 import { resolveRoute } from '@/lib/routes'
+import { content, experiments, historyEvents } from '@/content'
+import { articleTitle, publishedArticles } from '@/content/blog'
+
+export async function generateMetadata({ params }: { params: Promise<{ segments: string[] }> }) {
+  const { segments } = await params
+  const route = resolveRoute(`/${segments.join('/')}`)
+  const language = route?.language ?? 'fr'
+  const title = route?.kind === 'mode' ? (route.mode === 'static' ? (language === 'fr' ? 'Arborescence statique' : 'Static directory') : (language === 'fr' ? 'Arbre cybernétique' : 'Cybernetic tree'))
+    : route?.kind === 'content' ? content.find(item => item.id === route.id)?.copy[language].title
+    : route?.kind === 'history' ? historyEvents.find(item => item.id === route.id)?.copy[language].title
+    : route?.kind === 'experiment' ? experiments.find(item => item.id === route.id)?.copy[language].title
+    : route?.kind === 'blogArticle' ? (() => { const article = publishedArticles().find(item => item.slug === route.id); return article && articleTitle(article, language) })()
+    : route?.kind === 'blog' ? 'Blog' : undefined
+  return { title: title ? `${title} | SYSTEM SELF` : 'SYSTEM SELF' }
+}
 
 export default async function Page({ params }: { params: Promise<{ segments: string[] }> }) {
   const { segments } = await params

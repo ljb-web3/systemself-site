@@ -1,4 +1,4 @@
-import type { ContentEntry, Experiment, ExperimentChronologyEntry, HistoryEvent, Localized } from './schema'
+import type { ContentEntry, Experiment, ExperimentChronologyEntry, Localized } from './schema'
 
 export const content: ContentEntry[] = [
   { id: 'introduction', section: 'history', copy: {
@@ -6,8 +6,8 @@ export const content: ContentEntry[] = [
     en: { title: 'PRESENTATIONS', navigationLabel: 'Introduction', lead: 'SYSTEM SELF and the history of the system from which it emerged.' },
   } },
   { id: 'history', section: 'history', copy: {
-    fr: { title: 'HISTOIRE DU SYSTÈME', navigationLabel: 'Histoire', lead: "L’histoire du système humain ayant permis l’émergence de SYSTEM SELF." },
-    en: { title: 'HISTORY OF THE SYSTEM', navigationLabel: 'History', lead: 'The history of the human system from which SYSTEM SELF emerged.' },
+    fr: { title: 'HISTOIRE', navigationLabel: 'Histoire', lead: "L’histoire du système humain ayant permis l’émergence de SYSTEM SELF." },
+    en: { title: 'HISTORY', navigationLabel: 'History', lead: 'The history of the human system from which SYSTEM SELF emerged.' },
   } },
   { id: 'mission', section: 'mission', copy: {
     fr: { title: 'MIEUX COMMUNIQUER, CONNECTER', navigationLabel: 'Mission', lead: 'Communication et connexion.', paragraphs: ['Deux axes distincts et complémentaires structurent la mission de SYSTEM SELF.'] },
@@ -35,7 +35,7 @@ export const content: ContentEntry[] = [
   } },
   { id: 'art', section: 'fields', copy: { fr: { title: 'Art' }, en: { title: 'Art' } } },
   { id: 'emc', section: 'fields', copy: { fr: { title: 'EMC', lead: 'États modifiés de conscience.' }, en: { title: 'ASC', lead: 'Altered states of consciousness.' } } },
-  { id: 'technology', section: 'fields', copy: { fr: { title: 'HCI' }, en: { title: 'HCI' } } },
+  { id: 'technology', section: 'fields', copy: { fr: { title: 'IHM' }, en: { title: 'HMI' } } },
   { id: 'subjects', section: 'mission', copy: { fr: { title: 'Matières d’exploration', lead: 'La matière dans laquelle SYSTEM SELF est enraciné.' }, en: { title: 'Exploration matters', lead: 'The subjects in which SYSTEM SELF is rooted.' } } },
   { id: 'experiments', section: 'experiments', copy: { fr: { title: 'Expérimentations' }, en: { title: 'Experiments' } } },
   { id: 'experiments-active', section: 'experiments', copy: { fr: { title: 'En cours / à venir' }, en: { title: 'Ongoing / upcoming' } } },
@@ -59,25 +59,7 @@ export const actionSections = [
 
 export const approachIds = ['art', 'emc', 'technology'] as const
 
-const chronology: [string, number][] = [
-  ['history-1964', 1964],
-  ['history-1997-a', 1997],
-  ['history-1997-b', 1997],
-  ['history-2020', 2020],
-  ['history-2021', 2021],
-  ['history-2024-a', 2024],
-  ['history-2024-b', 2024],
-  ['history-2026-a', 2026],
-  ['history-2026-b', 2026],
-]
-
-export const historyEvents: HistoryEvent[] = chronology.map(([id, year], order) => ({
-  id, year, order,
-  copy: {
-    fr: id === 'history-2026-b' ? { title: 'Création de SYSTEM SELF' } : {},
-    en: id === 'history-2026-b' ? { title: 'Creation of SYSTEM SELF' } : {},
-  },
-}))
+export { historyEvents } from './history'
 
 // Records are added only when verified editorial material is supplied.
 export const experiments: Experiment[] = []

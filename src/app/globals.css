@@ -3,3 +3,47 @@
 @import '../styles/layout.css';
 @import '../styles/editorial.css';
 @import '../styles/tree.css';
+@import '../styles/history-animation.css';
+/* Screen-reader text and keyboard entry point. */
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; z-index: 10000; top: .75rem; left: .75rem; padding: .75rem 1rem; background: var(--background, #fff); color: var(--foreground, #000); border: 1px solid currentColor; transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+.tree-semantic-navigation { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.tree-semantic-navigation:focus-within { position: fixed; z-index: 100; top: max(1rem,env(safe-area-inset-top)); left: max(1rem,env(safe-area-inset-left)); width: min(28rem,calc(100vw - 2rem)); height: auto; max-height: calc(100dvh - 2rem); overflow: auto; clip: auto; white-space: normal; padding: 1rem; border: 2px solid currentColor; background: var(--background, #fff); }
+.tree-semantic-navigation ul,.tree-semantic-navigation ol { padding-left: 1.5rem; }
+.tree-semantic-navigation a,.tree-semantic-navigation button { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: .5rem; color: var(--foreground); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.tree-semantic-navigation button { border: 0; background: transparent; }
+.tree-keyboard-target button,.tree-keyboard-target .experiment-leaf-target,.tree-keyboard-target .soil-hit-area { outline: 2px solid var(--foreground); outline-offset: 3px; }
+.mode-switcher a,.text-switcher button,.theme-switcher button { min-width: 24px; }
+
+/* Preserve readable secondary copy and visible focus in both monochrome themes. */
+:focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+.mode-switcher,.preference-controls,.site-footer,.editorial-back,.eyebrow,.section-label,.editorial-placeholder,.historical-animation-caption,.historical-animation-controls,.historical-animation-states span { font-size: max(.75rem, 1em); }
+.footer-legal,.landing-topics,.action-number,.subject-grid li span,.editorial-links a span:first-child,.tree-motion-toggle { font-size: max(.75rem, 1em); }
+.landing .hero-line { white-space: normal; }
+.hero-word { max-width: 100%; }
+.landing-topics span,.history-event-title,.history-event-title span { min-width: 0; overflow-wrap: anywhere; }
+.editorial-paragraph,.action-card p,.history-detail p { line-height: max(1.5em, 1.65); }
+.editorial-paragraph,.history-detail p { max-width: 66ch; }
+.tree-consultation,.terminal { max-width: 100%; }
+@media (max-width: 700px) {
+  .landing .hero-line { white-space: normal; overflow-wrap: anywhere; }
+  .landing h1,.landing .hero-title--en { line-height: 1.12 !important; }
+  .tree-consultation .terminal { min-height: 0; overflow-y: auto; }
+}
+@media (max-width: 400px) {
+  .mode-switcher { flex-wrap: wrap; white-space: normal; }
+  .text-switcher,.theme-switcher { white-space: normal; }
+  .site-footer { grid-template-columns: minmax(0,1fr); gap: .25rem; }
+  .footer-legal,.footer-links { grid-column: 1; justify-self: center; text-align: center; }
+  .footer-legal { white-space: normal; padding-bottom: 0; }
+  .footer-links { flex-wrap: wrap; justify-content: center; }
+}
+@media (forced-colors: active) {
+  :root,:root[data-theme='black'] { --background: Canvas; --foreground: CanvasText; --muted-foreground: CanvasText; --border: CanvasText; --icon-color: CanvasText; --line-color: CanvasText; }
+  .mode-choices a:hover { background: Highlight; color: HighlightText; }
+  :focus-visible,.tree-consultation-close:hover { outline: 2px solid Highlight; }
+  .tree-path,.tree-leaf path,.tree-history-anchor circle,.soil-access-square,.mission-square,.experiment-leaf:focus-visible .experiment-leaf-target { stroke: CanvasText; }
+  .tree-leaf circle,.soil-particle-drift circle,.soil-particle-drift rect { fill: CanvasText; }
+  .mission-trigger:disabled,.tree-leaf-pagination button:disabled { color: GrayText; opacity: 1; }
+}

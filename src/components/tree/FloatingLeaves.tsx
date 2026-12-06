@@ -50,8 +50,9 @@ export function FloatingLeaves({ language, paused, onSelect, items = experiments
       const dt = last ? Math.min((now - last) / 1000, .05) : 0
       last = now
       for (const handle of handles.current.values()) {
-        const target = handle.hovered || handle.focused ? 0 : 1
-        handle.speed = handle.focused ? 0 : handle.speed + (target - handle.speed) * Math.min(1, dt / config.stabilizationSeconds * 3)
+        const keyboardFocused = handle.node.classList.contains('tree-keyboard-target')
+        const target = handle.hovered || handle.focused || keyboardFocused ? 0 : 1
+        handle.speed = target === 0 ? 0 : handle.speed + (target - handle.speed) * Math.min(1, dt / config.stabilizationSeconds * 3)
         if (target === 0 && handle.speed < .002) handle.speed = 0
         handle.progress += dt / handle.layout.duration * handle.speed
         paint(handle)
@@ -75,9 +76,9 @@ export function FloatingLeaves({ language, paused, onSelect, items = experiments
   return <g id="tree-floating-leaves" ref={group}>
     {entries.map((entry, index) => <ExperimentLeaf key={entry.id} {...entry} language={language} layout={leafLayout(entry.id, index, entries.length, viewport.width, viewport.pixelScale)} register={register} onSelect={onSelect} />)}
     {pages > 1 && <foreignObject x={(1200 - viewport.width) / 2 + 12} y="590" width={viewport.width - 24} height="50"><div className="tree-leaf-pagination">
-      <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} aria-label={language === 'fr' ? 'Feuilles précédentes' : 'Previous leaves'}>←</button>
+      <button type="button" tabIndex={-1} disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} aria-label={language === 'fr' ? 'Feuilles précédentes' : 'Previous leaves'}>←</button>
       <span aria-live="polite">{currentPage + 1} / {pages}</span>
-      <button type="button" disabled={currentPage + 1 === pages} onClick={() => setPage(currentPage + 1)} aria-label={language === 'fr' ? 'Feuilles suivantes' : 'Next leaves'}>→</button>
+      <button type="button" tabIndex={-1} disabled={currentPage + 1 === pages} onClick={() => setPage(currentPage + 1)} aria-label={language === 'fr' ? 'Feuilles suivantes' : 'Next leaves'}>→</button>
     </div></foreignObject>}
   </g>
 }
