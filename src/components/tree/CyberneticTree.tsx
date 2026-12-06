@@ -169,6 +169,12 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
   const motionPaused = paused || historyEvent !== null || activeField !== null || selected !== null || soilConsultation || missionPhase !== 'idle' || actionsPhase !== 'idle'
   const reconstruction = useTreeReconstruction(paused)
   const [consultationReady, setConsultationReady] = useState(true)
+  useEffect(() => {
+    if (!historyEvent || consultationReady) return
+    // Mobile browsers can throttle SVG animation frames; never strand a selected date.
+    const timer = window.setTimeout(() => setConsultationReady(true), 4500)
+    return () => window.clearTimeout(timer)
+  }, [historyEvent, consultationReady])
   const [soilPending, setSoilPending] = useState(false)
   useEffect(() => {
     if (soilPending && consultationReady) {
@@ -196,6 +202,12 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
     if (target.closest('.tree-consultation, .tree-motion-toggle, .tree-leaf-pagination')) return
     if (target.closest('[disabled], [aria-disabled="true"]')) return
     if (target.closest('svg') || target.closest('.tree-semantic-navigation button')) {
+      const historyId = target.closest('.tree-history-anchor')?.getAttribute('data-content-id')
+        ?? target.closest('[data-tree-target^="anchor-"]')?.getAttribute('data-tree-target')?.slice('anchor-'.length)
+      if (historyId && missionPhase === 'idle' && actionsPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing') {
+        const selectedEvent = historyEvents.find(item => item.id === historyId)
+        if (selectedEvent) setHistoryEvent(selectedEvent)
+      }
       if (target.closest('button, [role="button"]')) setConsultationReady(false)
       const editorial = target.closest('[data-content-id]')?.getAttribute('data-content-id')
         || target.closest('[data-tree-target]')?.getAttribute('data-tree-target')?.replace(/^branch-/, '')

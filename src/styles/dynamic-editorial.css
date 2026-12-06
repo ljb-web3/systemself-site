@@ -1,4 +1,24 @@
 /* Consultation-only motion; static illustrations remain unchanged. */
+@media(max-width:700px) {
+  .tree-consultation .editorial-header h1,
+  .tree-consultation .terminal-title { translate:0 .5cm; }
+}
+@media(max-width:700px) {
+  .tree-consultation .tree-consultation-close { position:fixed; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:10; }
+}
+.dynamic-experiment-title-mobile { display:none; }
+@media(max-width:700px) {
+  .dynamic-experiment-title-desktop { display:none; }
+  .dynamic-experiment-title-mobile { display:block; }
+  .dynamic-experiment-title-mobile .dynamic-experiment-label { display:block; margin-bottom:1rem; color:var(--muted-foreground); font:400 clamp(11px,3vw,13px)/1.6 var(--font-mono); letter-spacing:.08em; }
+  .tree-consultation .dynamic-experiment .editorial-paragraph,
+  .dynamic-experiment .editorial-header h1,
+  .dynamic-experiment .dynamic-experiment-link { font-family:var(--font-sans); }
+  .tree-consultation .editorial-paragraph,
+  .tree-consultation .editorial-lead,
+  .tree-consultation .history-overlay-paragraph,
+  .tree-consultation .terminal-title { font-family:var(--font-sans); letter-spacing:normal; }
+}
 html .tree-consultation.tree-consultation--page,html .tree-consultation--history { scrollbar-width:auto; }
 html .tree-consultation--page::-webkit-scrollbar,html .tree-consultation--history::-webkit-scrollbar { display:block; }
 .dynamic-babel-tower { height:100%; position:relative; }
@@ -30,6 +50,12 @@ html .tree-consultation--page::-webkit-scrollbar,html .tree-consultation--histor
   .dynamic-experiment .editorial-header { padding-bottom:calc(clamp(24px,5dvh,80px) + 1cm); }
   .dynamic-experiment .editorial-header h1 { position:relative; top:1cm; }
   .approach-terminal-illustration { width:min(104px,18dvh); }
+  .tree-consultation:has(> .approach-terminal) { overflow-y:auto; scrollbar-width:none; }
+  .tree-consultation:has(> .approach-terminal)::-webkit-scrollbar { display:none; }
+  .tree-consultation .terminal.approach-terminal { height:auto; min-height:100%; overflow:visible; }
+  .approach-terminal .terminal-body { flex:none; display:flex; flex-direction:column; }
+  .approach-terminal-copy { display:block; overflow:visible; }
+  .approach-terminal-illustration { align-self:flex-end; margin-top:1.5rem; }
 }
 @media(prefers-reduced-motion:reduce) {
   .approach-terminal-illustration svg,.approach-terminal-illustration svg > path { animation:none !important; }
