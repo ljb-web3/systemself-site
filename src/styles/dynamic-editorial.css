@@ -1,5 +1,9 @@
 /* Consultation-only motion; static illustrations remain unchanged. */
 .tree-consultation-scroll { display:contents; }
+.tree-consultation-toolbar { display:contents; }
+.tree-consultation .tree-consultation-close,
+.tree-consultation .tree-consultation-close:is(:hover,:focus,:focus-visible) { border:0; outline:none; box-shadow:none; }
+.tree-consultation .tree-consultation-close:focus-visible { text-decoration:underline; text-underline-offset:.15em; }
 @media(max-width:700px) {
   html .tree-consultation.tree-consultation { overflow:hidden; }
   .tree-consultation > .tree-consultation-scroll { display:block; height:100%; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; }
@@ -11,7 +15,8 @@
   .tree-consultation .terminal-title { translate:0 .5cm; }
 }
 @media(max-width:700px) {
-  html .tree-consultation > .tree-consultation-close { position:absolute; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:10; }
+  .tree-consultation-toolbar { display:block; position:relative; height:0; z-index:10; }
+  .tree-consultation .tree-consultation-toolbar > .tree-consultation-close { position:absolute; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:10; }
 }
 .dynamic-experiment-title-mobile { display:none; }
 @media(max-width:700px) {
