@@ -68,11 +68,17 @@ export function useTreeReconstruction(paused: boolean, { autoIntervalMs = 0, aut
           point.y = mission.y.baseVal.value + mission.height.baseVal.value / 2
         }
       }
-      return { element, point, transform, translate: element.style.translate,
+      const trunkAttachments: Record<string, [Point, Point]> = {
+        'concept-access': [{ x:535, y:375 }, { x:665, y:375 }],
+        'mission-access': [{ x:550, y:440 }, { x:650, y:440 }],
+        'actions-access': [{ x:545, y:510 }, { x:655, y:510 }],
+      }
+      return { element, point, transform, translate: element.style.translate, trunkAttachment: trunkAttachments[element.id],
         object, objectX: object?.getAttribute('x') || '0', objectY: object?.getAttribute('y') || '0',
         mobileOffset: element.style.getPropertyValue('--history-mobile-x') }
     })
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const mobile = matchMedia('(max-width:700px)')
     let inverted = false
     if (!autoIntervalMs) try { inverted = sessionStorage.getItem(storageKey) === 'inverted' } catch {}
     let position = inverted ? 1 : 0
@@ -160,10 +166,20 @@ export function useTreeReconstruction(paused: boolean, { autoIntervalMs = 0, aut
       }
       if (position === 0 && from === to) restoreAnchors()
       else for (const anchor of anchors) {
-        const moved = fallLeavesAfterFlip && anchor.element.classList.contains('tree-leaf') ? {
+        let moved = fallLeavesAfterFlip && anchor.element.classList.contains('tree-leaf') ? {
           x: mix(anchor.point.x, destination(anchor.point).x, leafFallProgress),
           y: mix(anchor.point.y, destination(anchor.point).y, leafFallProgress),
         } : move(anchor.point)
+        if (mobile.matches && anchor.trunkAttachment) {
+          const [left, right] = anchor.trunkAttachment
+          const movedLeft = move(left)
+          const movedRight = move(right)
+          // Use the rendered bridge midpoint, including the animation's spatial wave.
+          moved = {
+            x: anchor.point.x + (movedLeft.x + movedRight.x - left.x - right.x) / 2,
+            y: anchor.point.y + (movedLeft.y + movedRight.y - left.y - right.y) / 2,
+          }
+        }
         if (anchor.element.classList.contains('tree-label--branch')) {
           anchor.object?.setAttribute('x', String(parseFloat(anchor.objectX) + moved.x - anchor.point.x))
           anchor.object?.setAttribute('y', String(parseFloat(anchor.objectY) + moved.y - anchor.point.y))
