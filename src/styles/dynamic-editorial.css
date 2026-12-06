@@ -1,10 +1,17 @@
 /* Consultation-only motion; static illustrations remain unchanged. */
+.tree-consultation-scroll { display:contents; }
+@media(max-width:700px) {
+  html .tree-consultation.tree-consultation { overflow:hidden; }
+  .tree-consultation > .tree-consultation-scroll { display:block; height:100%; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; }
+  .tree-consultation > .tree-consultation-scroll--approach { scrollbar-width:none; }
+  .tree-consultation-scroll--approach::-webkit-scrollbar { display:none; }
+}
 @media(max-width:700px) {
   .tree-consultation .editorial-header h1,
   .tree-consultation .terminal-title { translate:0 .5cm; }
 }
 @media(max-width:700px) {
-  .tree-consultation .tree-consultation-close { position:fixed; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:10; }
+  html .tree-consultation > .tree-consultation-close { position:absolute; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:10; }
 }
 .dynamic-experiment-title-mobile { display:none; }
 @media(max-width:700px) {
@@ -50,8 +57,6 @@ html .tree-consultation--page::-webkit-scrollbar,html .tree-consultation--histor
   .dynamic-experiment .editorial-header { padding-bottom:calc(clamp(24px,5dvh,80px) + 1cm); }
   .dynamic-experiment .editorial-header h1 { position:relative; top:1cm; }
   .approach-terminal-illustration { width:min(104px,18dvh); }
-  .tree-consultation:has(> .approach-terminal) { overflow-y:auto; scrollbar-width:none; }
-  .tree-consultation:has(> .approach-terminal)::-webkit-scrollbar { display:none; }
   .tree-consultation .terminal.approach-terminal { height:auto; min-height:100%; overflow:visible; }
   .approach-terminal .terminal-body { flex:none; display:flex; flex-direction:column; }
   .approach-terminal-copy { display:block; overflow:visible; }

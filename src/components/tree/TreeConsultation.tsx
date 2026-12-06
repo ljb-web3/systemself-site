@@ -61,6 +61,7 @@ export function TreeConsultation({ field, experiment, event, previewId, language
 
   return createPortal(<dialog ref={dialog} className={`tree-consultation${event ? ' tree-consultation--history' : fullPage ? ' tree-consultation--page' : ''}`} aria-modal="true" aria-label={event ? `${event.year}: ${historyEntry?.title ?? title}` : fullPage ? experiment?.copy[language].title ?? entry?.copy[language].title : undefined} aria-labelledby={event || fullPage ? undefined : 'tree-consultation-title'} lang={language} data-content-id={field ?? event?.id ?? experiment?.id ?? previewId} data-animated={field === 'subjects'} data-closing={closing} style={{ '--mission-terminal-fade': `${missionConfig.terminalFadeMs}ms`, '--mission-backdrop-blur': `${missionConfig.backdropBlurPx}px` } as CSSProperties} onCancel={event => { event.preventDefault(); onClose() }}>
     <button ref={closeButton} type="button" className="tree-consultation-close" onClick={onClose} aria-label={language === 'fr' ? 'Fermer la consultation' : 'Close content'}>×</button>
+    <div className={`tree-consultation-scroll${approach ? ' tree-consultation-scroll--approach' : ''}`}>
     {experiment ? <DynamicExperimentView id={experiment.id} language={language} onBack={onClose} /> : editorialPage ? <StaticContentView id={field} dynamic onBack={onClose} /> : event ? <div className="history-overlay-content">
       <h1 className="history-overlay-year">{event.year}</h1>
       <HistoricalAnimation eventId={event.id} language={language} />
@@ -73,5 +74,6 @@ export function TreeConsultation({ field, experiment, event, previewId, language
       {field === 'subjects' && <ExplorationMattersContent language={language} />}
       {previewId && <p className="tree-consultation-pending">{ui[language].experimentsPending}</p>}
     </Terminal>}
+    </div>
   </dialog>, document.body)
 }
