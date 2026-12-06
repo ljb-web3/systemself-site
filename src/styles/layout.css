@@ -34,6 +34,11 @@
 @media(max-width:700px) { .site-shell--home .landing-heading { position:relative; top:0; } }
 @media(max-width:700px) { .site-shell--home .landing-topics { color:var(--foreground); } }
 @media(max-width:700px) { .site-shell--home .landing-navigation { position:relative; top:.5cm; } }
+@media(max-width:700px) {
+  .site-shell--home .landing-navigation .eyebrow,
+  .site-shell--home .landing-topics { font-size:max(.75rem,1em); }
+  .site-shell--home .landing-topics { font-size:calc(max(.75rem,1em) - 2px); }
+}
 .landing { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:clamp(12px,3dvh,32px); flex:1; min-width:0; width:100%; padding:clamp(12px,3dvh,32px) 0 clamp(8px,1.5dvh,20px); }
 .landing-heading { align-self:center; min-width:0; }
 .landing-topics { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 8px; max-width:32rem; margin-bottom:clamp(14px,4dvh,28px); color:var(--muted-foreground); font:400 clamp(9px,2.6vw,12px)/1.4 var(--font-mono); letter-spacing:.015em; }
@@ -49,6 +54,7 @@
 @keyframes word-cycle { 0% { opacity:0; } 12%,78% { opacity:1; } 100% { opacity:0; } }
 .hero-title--en { font-size:clamp(25px,9vw,72px) !important; }
 .landing-practices { margin:clamp(14px,4dvh,28px) 0 0; color:var(--muted-foreground); font:400 clamp(15px,4.7vw,22px)/1.25 var(--font-sans); letter-spacing:-.035em; }
+@media(max-width:700px) { .landing-practices { font-size:calc(clamp(15px,4.7vw,22px) + 2px); } }
 .practice-word { display:inline-grid; max-width:100%; vertical-align:baseline; perspective:400px; }
 .practice-word::before { content:'expérimentales, sociales'; grid-area:1/1; visibility:hidden; font-style:italic; }
 .practice-word--en::before { content:none; }
