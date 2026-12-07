@@ -29,6 +29,7 @@
 .footer-links { grid-column:3; justify-self:end; display:flex; align-items:center; gap:clamp(12px,3vw,48px); white-space:nowrap; }
 .footer-legal-mobile { display:none; }
 .site-footer a { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; }
+.site-footer a.footer-legal { display:block; min-height:0; }
 .site-shell--home main { display:flex; flex:1 0 auto; }
 @media(min-width:901px) { .site-shell--home .landing { transform:translateY(1cm); } }
 @media(max-width:700px) { .site-shell--home .landing { transform:translateY(1cm); } }

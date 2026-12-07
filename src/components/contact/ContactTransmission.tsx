@@ -13,8 +13,8 @@ type Phase = 'IDLE' | 'EDITING' | 'SENDING' | 'SUCCESS' | 'ERROR'
 type Status = StatusValue | ''
 const config = { treeWidth: 320, treeOffset: 220, diamondWidth: 650, diamondHeight: 1100, stroke: 1, floatAmplitude: 8, floatDuration: 8, transmissionDuration: 3.6, glow: .65 } as const
 const copy = {
-  fr: { title: 'CONTACT', status: 'Vous êtes...', categories: ['Artiste/Chercheur', 'Organisation', 'Autre'], wishes: 'Vous souhaitez...', wishLabels: { collaboration: 'Proposer une collaboration', membership: 'Devenir membre', partnership: 'Devenir partenaire', experiment: 'Participer à une expérimentation', questions: 'Poser une/des question(s)' }, name: 'Nom', optional: 'facultatif', email: 'Adresse email', message: 'Message', transmit: 'TRANSMETTRE', sending: 'TRANSMISSION EN COURS', success: ['MESSAGE', 'TRANSMIS'], newMessage: 'NOUVEAU MESSAGE', required: 'Renseignez les champs obligatoires, une adresse email valide et au moins un souhait.', unavailable: "L'envoi est indisponible pour le moment. Votre message est conservé ; réessayez plus tard.", failure: "L'envoi a échoué. Votre message est conservé ; réessayez.", retry: 'RÉESSAYER' },
-  en: { title: 'CONTACT', status: 'You are...', categories: ['Artist/Researcher', 'Organisation', 'Other'], wishes: 'You would like to...', wishLabels: { collaboration: 'Propose a collaboration', membership: 'Become a member', partnership: 'Become a partner', experiment: 'Participate in an experiment', questions: 'Ask question(s)' }, name: 'Name', optional: 'optional', email: 'Email address', message: 'Message', transmit: 'TRANSMIT', sending: 'SENDING MESSAGE', success: ['MESSAGE', 'TRANSMITTED'], newMessage: 'NEW MESSAGE', required: 'Complete the required fields, enter a valid email address and select at least one request.', unavailable: 'Sending is currently unavailable. Your message is preserved; please try again later.', failure: 'Sending failed. Your message is preserved; please try again.', retry: 'TRY AGAIN' },
+  fr: { title: 'CONTACT', status: 'Vous êtes...', categories: ['Artiste/Chercheur', 'Organisation', 'Autre'], wishes: 'Vous souhaitez...', wishLabels: { collaboration: 'Proposer une collaboration', membership: 'Devenir membre', partnership: 'Devenir partenaire', experiment: 'Participer à une expérimentation', questions: 'Poser une/des question(s)' }, optional: 'facultatif', email: 'Adresse email', message: 'Message', transmit: 'TRANSMETTRE', sending: 'TRANSMISSION EN COURS', success: ['MESSAGE', 'TRANSMIS'], newMessage: 'NOUVEAU MESSAGE', required: 'Renseignez les champs obligatoires, une adresse email valide et au moins un souhait.', unavailable: "L'envoi est indisponible pour le moment. Votre message est conservé ; réessayez plus tard.", failure: "L'envoi a échoué. Votre message est conservé ; réessayez.", retry: 'RÉESSAYER' },
+  en: { title: 'CONTACT', status: 'You are...', categories: ['Artist/Researcher', 'Organisation', 'Other'], wishes: 'You would like to...', wishLabels: { collaboration: 'Propose a collaboration', membership: 'Become a member', partnership: 'Become a partner', experiment: 'Participate in an experiment', questions: 'Ask question(s)' }, optional: 'optional', email: 'Email address', message: 'Message', transmit: 'TRANSMIT', sending: 'SENDING MESSAGE', success: ['MESSAGE', 'TRANSMITTED'], newMessage: 'NEW MESSAGE', required: 'Complete the required fields, enter a valid email address and select at least one request.', unavailable: 'Sending is currently unavailable. Your message is preserved; please try again later.', failure: 'Sending failed. Your message is preserved; please try again.', retry: 'TRY AGAIN' },
 } as const
 
 
@@ -118,7 +118,6 @@ function useContactModel() {
   const [phase, setPhase] = useState<Phase>('IDLE')
   const [status, setStatus] = useState<Status>('')
   const [wishes, setWishes] = useState<ContactWish[]>([])
-  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -135,23 +134,22 @@ function useContactModel() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (phase === 'SENDING') return
-    if (!status || !validWishes(status, wishes) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (mode === 'static' ? !name.trim() : !message.trim())) { setError(copy[language].required); setPhase('ERROR'); setStep(!status ? 1 : !wishes.length ? 2 : 3); return }
+    if (!status || !validWishes(status, wishes) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (mode === 'dynamic' && !message.trim())) { setError(copy[language].required); setPhase('ERROR'); setStep(!status ? 1 : !wishes.length ? 2 : 3); return }
     setError(''); setPhase('SENDING')
     try {
-      const response = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status, wishes, email, message, mode, ...(mode === 'static' ? { name: name.trim() } : {}) }) })
+      const response = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status, wishes, email, message, mode }) })
       if (!response.ok) { setError(response.status === 503 ? copy[language].unavailable : copy[language].failure); setPhase('ERROR'); setStep(3); return }
       setPhase('SUCCESS')
       if (motion === 'disabled') setReceived(true)
       else timer.current = setTimeout(() => setReceived(true), (motion === 'reduced' ? 1 : config.transmissionDuration * .85) * 1000)
     } catch { setError(copy[language].failure); setPhase('ERROR'); setStep(3) }
   }
-  const reset = () => { if (timer.current) clearTimeout(timer.current); setReceived(false); setStatus(''); setWishes([]); setName(''); setEmail(''); setMessage(''); setError(''); setStep(1); setPhase('IDLE') }
+  const reset = () => { if (timer.current) clearTimeout(timer.current); setReceived(false); setStatus(''); setWishes([]); setEmail(''); setMessage(''); setError(''); setStep(1); setPhase('IDLE') }
   const changeStatus = (value: Status) => { setStatus(value); setWishes(current => value ? current.filter(wish => wishesByStatus[value].includes(wish)) : []); setError(''); setPhase('EDITING') }
   const changeWishes = (value: ContactWish) => { setWishes(current => current.includes(value) ? current.filter(wish => wish !== value) : [...current, value]); setError(''); setPhase('EDITING') }
-  const changeName = (value: string) => { setName(value); setError(''); setPhase('EDITING') }
   const changeEmail = (value: string) => { setEmail(value); setError(''); setPhase('EDITING') }
   const changeMessage = (value: string) => { setMessage(value); setError(''); setPhase('EDITING') }
-  return { language, phase, status, wishes, name, email, message, error, received, motion, step, setStep, changeStatus, changeWishes, changeName, changeEmail, changeMessage, submit, reset }
+  return { language, phase, status, wishes, email, message, error, received, motion, step, setStep, changeStatus, changeWishes, changeEmail, changeMessage, submit, reset }
 }
 
 type ContactModel = ReturnType<typeof useContactModel>
@@ -172,12 +170,12 @@ export function DynamicContact({ model }: { model: ContactModel }) {
 }
 
 export function StaticContact({ model }: { model: ContactModel }) {
-  const { language, phase, status, wishes, name, email, message, error, step, setStep, changeStatus, changeWishes, changeName, changeEmail, changeMessage, submit, reset } = model
+  const { language, phase, status, wishes, email, message, error, step, setStep, changeStatus, changeWishes, changeEmail, changeMessage, submit, reset } = model
   const t = copy[language]
   const next = () => {
     if (!status || (step === 2 && !wishes.length)) return
     setStep(step === 1 ? 2 : 3)
-    requestAnimationFrame(() => document.getElementById(step === 1 ? 'static-contact-wish-0' : 'static-contact-name')?.focus())
+    requestAnimationFrame(() => document.getElementById(step === 1 ? 'static-contact-wish-0' : 'static-contact-email')?.focus())
   }
   return <article className="static-contact editorial-page" data-phase={phase}>
     <header className="editorial-header"><h1>{t.title}</h1></header>
@@ -195,8 +193,6 @@ export function StaticContact({ model }: { model: ContactModel }) {
         </label>)}</fieldset>
         <button type="button" className="static-contact-action" disabled={!wishes.length} onClick={next}>{language === 'fr' ? 'CONTINUER' : 'CONTINUE'}</button>
       </div> : <form className="static-contact-fields" onSubmit={submit} noValidate>
-        <label htmlFor="static-contact-name">{t.name}</label>
-        <input id="static-contact-name" type="text" autoComplete="name" maxLength={200} required value={name} onChange={event => changeName(event.target.value)} aria-invalid={Boolean(error && !name.trim())} />
         <label htmlFor="static-contact-email">{t.email}</label>
         <input id="static-contact-email" type="email" autoComplete="email" required value={email} onChange={event => changeEmail(event.target.value)} aria-invalid={Boolean(error && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))} />
         <label htmlFor="static-contact-message">{language === 'fr' ? 'Taper le message ici' : 'Type message here'} ({t.optional})</label>
