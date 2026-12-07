@@ -172,7 +172,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
   useEffect(() => {
     if (!historyEvent || consultationReady) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(() => { setHistoryAnt(null); setConsultationReady(true) }, reduced ? 0 : 2400)
+    const timer = window.setTimeout(() => { setHistoryAnt(null); setConsultationReady(true) }, reduced ? 0 : 4400)
     return () => window.clearTimeout(timer)
   }, [historyEvent, consultationReady])
   const selectExperiment = (experiment: Experiment | undefined, id: string) => {
@@ -208,8 +208,8 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
           const bounds = anchor?.querySelector('button')?.getBoundingClientRect()
           const matrix = svg?.getScreenCTM()
           const fallback = historyLayout[historyEvents.indexOf(selectedEvent)]
-          const point = bounds && matrix ? new DOMPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2).matrixTransform(matrix.inverse()) : fallback
-          setHistoryAnt({ x: point.x, y: point.y })
+          const point = bounds && matrix ? new DOMPoint(bounds.right, bounds.top + bounds.height / 2).matrixTransform(matrix.inverse()) : { x: fallback.x + 82, y: fallback.y }
+          setHistoryAnt({ x: point.x + 40, y: point.y })
           setConsultationReady(false)
           setHistoryEvent(selectedEvent)
           return
@@ -247,7 +247,8 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
       <InformationFlow paused={motionPaused || inactive} />
       <FloatingLeaves language={language} paused={motionPaused} onSelect={(experiment, id) => { if (missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle') selectExperiment(experiment, id) }} />
       {historyAnt && <g transform={`translate(${historyAnt.x} ${historyAnt.y})`} pointerEvents="none" aria-hidden="true">
-        <g className="history-date-ant" fill="var(--background)" stroke="var(--foreground)" strokeWidth="2">
+        <g className="history-date-ant" fill="#000" stroke="#000" strokeWidth="2">
+          <g transform="scale(.5)">
           <g className="history-date-ant-legs" fill="none">
             <path d="M-7 -8H-24V-28M7 0H24V22M-7 12H-21V35" />
             <path className="history-date-ant-alternate" d="M7 -8H24V-28M-7 0H-24V22M7 12H21V35" />
@@ -259,6 +260,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
           <rect x="-13" y="23" width="26" height="31" />
           <path d="M-13 34H13M-13 43H13" />
           <path d="M-6 -25V-22M6 -25V-22" />
+          </g>
         </g>
       </g>}
     </svg>
