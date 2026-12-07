@@ -24,10 +24,11 @@ export function StaticContentView({ id, dynamic = false, onBack }: { id: StaticC
   const fr = language === 'fr'
   const [motionPaused, setMotionPaused] = useState(false)
   const copy = staticContent[id][language]
-  const group = staticGroups.find(group => group.root === id || group.children.includes(id))!
+  const group = staticGroups.find(group => group.root === id || group.children.includes(id)) ?? { root: id, children: [] }
   const parent = group.root === id ? undefined : group.root
   const children = parent ? [] : group.children
   const inlineText = (text: string) => {
+    if (text === "L'histoire de SYSTEM SELF reste à écrire ensemble.") return <em>{text}</em>
     if (id === 'mission' || id === 'concept') return text.split(/(SYSTEM SELF)/g).map((part, index) => part === 'SYSTEM SELF' ? <strong key={index}>{part}</strong> : part)
     if (id === 'actions') return text.split(/(SYSTEM SELF|sphère publique|sphère privée|associations|institutions culturelles|chercheurs|artistes|technologistes|public sphere|private sphere|cultural institutions|researchers|artists|technologists)/g).map((part, index) => part === 'SYSTEM SELF' ? <em key={index}>{part}</em> : /^(sphère publique|sphère privée|associations|institutions culturelles|chercheurs|artistes|technologistes|public sphere|private sphere|cultural institutions|researchers|artists|technologists)$/.test(part) ? <strong key={index}>{part}</strong> : part)
     if (id === 'descriptions') return text.split(/(SYSTEMSELF\.XYZ)/g).map((part, index) => part === 'SYSTEMSELF.XYZ' ? <a key={index} href="https://systemself.xyz" target="_blank" rel="noopener noreferrer">{part}</a> : part)

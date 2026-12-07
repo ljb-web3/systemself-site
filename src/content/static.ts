@@ -3,7 +3,7 @@ import type { EditorialCopy, Language, Localized } from './schema'
 // Editorial source: systemself-site-statique.pdf. Kept separate from the dynamic tree.
 export type StaticContentId = 'introduction' | 'history' | 'concept' | 'mission' | 'fields' | 'actions' | 'experiments' | 'descriptions'
 export const staticGroups: { root: StaticContentId; children: StaticContentId[] }[] = [
-  { root: 'introduction', children: ['history'] },
+  { root: 'introduction', children: [] },
   { root: 'concept', children: ['mission'] },
   { root: 'fields', children: ['actions'] },
   { root: 'experiments', children: ['descriptions'] },
@@ -22,9 +22,10 @@ export const staticHref = (id: StaticContentId, language: Language) => staticPat
 export const staticContent: Record<StaticContentId, Localized<EditorialCopy>> = {
   introduction: {
     fr: { title: 'QUI DONC EST DERRIÈRE SYSTEM SELF ?', navigationLabel: 'Introduction', paragraphs: [
-      "Le système est composé de deux entités, aussi différentes qu’elles sont similaires. Deux entités physiques qui autrefois n’en furent qu’une. Une seule entité physique qui, en se dédoublant de l’intérieur, a mis au monde une partie du système dont elles ont toutes deux fait partie pendant 29 ans (et neuf mois !).",
-      "SYSTEM SELF ne pourrait exister en tant qu’entité administrative sans ces deux systèmes. En tant qu’entité idéologique, SYSTEM SELF a progressivement émergé au fil d’expériences, de lectures qui ont muté en réflexions pour que SYSTEM SELF puisse exister en tant qu’initiative et projet. Plus particulièrement, SYSTEM SELF en tant qu’expérimentations. SYSTEM SELF doit maintenant s’élargir afin de prospérer en tant qu’entité communautaire et collective.",
-      "Loin d’être un aboutissement ou une concrétisation, SYSTEM SELF se rapproche davantage d’un processus déjà à l’œuvre bien avant que le véritable projet associatif ne prenne forme.",
+      "Le système est né et est composé à sa création de deux entités, aussi différentes qu’elles sont similaires. Deux entités physiques qui autrefois n’en furent qu’une. Une seule entité physique qui, en se dédoublant de l’intérieur, a mis au monde une partie du système dont elles ont toutes deux fait partie pendant 29 ans (et neuf mois !).",
+      "SYSTEM SELF n'aurait pu pourrait exister en tant qu’entité administrative sans ces deux systèmes. En tant qu’entité idéologique, SYSTEM SELF a progressivement émergé au fil d’expériences, de lectures qui ont muté en réflexions pour que SYSTEM SELF puisse exister en tant qu’initiative et projet. Plus particulièrement, SYSTEM SELF en tant qu’expérimentations. SYSTEM SELF doit maintenant s’élargir afin de prospérer en tant qu’entité communautaire et collective.",
+      "Loin d’être un aboutissement ou une concrétisation, SYSTEM SELF est le début d'une exploration.",
+      "L'histoire de SYSTEM SELF reste à écrire ensemble."
     ] },
     en: { title: 'WHO IS BEHIND SYSTEM SELF?', navigationLabel: 'Introduction', paragraphs: [
       'The system is made up of two entities, as different as they are similar. Two physical entities that were once one. A single physical entity that, by dividing from within, brought into the world a part of the system to which they have both belonged for 29 years (and nine months!).',
@@ -36,7 +37,6 @@ export const staticContent: Record<StaticContentId, Localized<EditorialCopy>> = 
   concept: {
     fr: { title: 'D’INDIVIDUS À RELATIONS', navigationLabel: 'Concept', paragraphs: [
       'SYSTEM SELF explore d’autres manières d’être en relation les un·e·s avec les autres, avec le monde, avec le vivant tout aussi bien que le non-vivant, nous qui sommes êtres humains, êtres hybrides, êtres cybernétiques, êtres-cyborgs.',
-      '(Et il y a tant de modes alternatifs de coexistence avec le tout vivant à inventer.)',
       'L’Homo sapiens, tel qu’il est pensé dans la tradition philosophique humaniste, est un être vivant à part par sa façon d’être au monde, par sa capacité à façonner celui-ci, à s’y nicher sans s’y fondre, faisant du monde l’extension de sa volonté, terrain d’investigation et d’action plutôt que simple habitat.',
       'Le courant posthumaniste s’inscrit en rupture avec cette conception de l’être humain caractérisée avant tout par son exceptionnalité et sa supériorité. Une conception qui relégua d’abord ce qui fut « Autre » (non blanc, non homme) au rang de sous/non-humain.',
       'Si exceptionnalité il y a, celle-ci résiderait dans la singularité de sa manière de prendre part au vivant, c’est-à-dire jamais de façon figée. Les cellules qui le composent étant en perpétuelle mutation, l’être humain est un processus tirant avant tout son avantage de sa capacité à s’hybrider. Cette hybridation s’opère de l’intérieur et de l’extérieur, aussi bien à travers les pensées, idées, concepts qui le traversent que les dispositifs techniques qu’il développe, participant mutuellement au prolongement de ses capacités. L’être humain est ainsi constamment transformé au contact de ce qu’il produit, matériellement comme intellectuellement.',
@@ -44,7 +44,7 @@ export const staticContent: Record<StaticContentId, Localized<EditorialCopy>> = 
       'L’individu ne pourrait être extrait des relations dont il dépend pour exister et se penser en tant que tel. Car ce n’est pas l’individu qui fait la relation, mais la relation qui permet à un individu — identifié comme composite plutôt qu’unitaire — d’émerger.',
       'Le système est premier, le self en est une émergence.',
       'Et c’est parce que l’individu s’incarne de différentes façons selon le contexte qu’il peut être pensé en tant que (sous-)système. Cette entité, qui évolue au sein d’un système relationnel plus vaste, peut alors former autant de systèmes que sa capacité à entrer en liaison ET en opposition le lui permet.',
-      'Lors des expériences créées par SYSTEM SELF, l’autre cesse d’être représentation, fonction. L’autre apparaît comme une entité reconnaissable dans sa totalité plutôt qu’à travers ses particularités, plus que cela, comme une autre composante d’un tout dont nous faisons partie. L’autre cesse également d’être appréhendé à travers le prisme de son identité pour être reconnu dans sa présence irréductible dont nous faisons l’expérience à travers notre propre corporéité et affectivité.',
+      'Lors des expériences créées par SYSTEM SELF, l’autre cesse d’être représentation, fonction. L’autre apparaît comme une entité reconnaissable dans sa totalité plutôt qu’à travers ses particularités. Plus que cela, comme une autre composante d’un tout dont nous faisons partie. L’autre cesse également d’être appréhendé à travers le prisme de son identité pour être reconnu dans sa présence irréductible dont nous faisons l’expérience à travers notre propre corporéité et affectivité.',
       'Les sensations, les émotions, les sentiments, le ressenti ont un rôle clé comme modalités de liaison entre deux êtres qui, sans se connaître, s’aimer ou s’apprécier, peuvent former un système, s’affecter mutuellement et transformer ainsi l’état du système qu’ils constituent ensemble.',
     ] },
     en: { title: 'FROM INDIVIDUALS TO RELATIONSHIPS', navigationLabel: 'Concept', paragraphs: [
@@ -62,7 +62,7 @@ export const staticContent: Record<StaticContentId, Localized<EditorialCopy>> = 
     ] },
   },
   mission: {
-    fr: { title: 'PLUS DE COMMUNICATION, PLUS DE CONNEXION ?', navigationLabel: 'Mission', paragraphs: [
+    fr: { title: 'PLUS DE COMMUNICATION, MOINSSu DE CONNEXION ?', navigationLabel: 'Mission', paragraphs: [
       'L’humanité fut autrefois un réseau de réseaux interconnectés mais hétéroclites et disparates. Un réseau composé de réseaux géographiques et culturels se considérant mutuellement comme terrains d’exploration, de domination et de conquête. Un immense réseau de réseaux sans langue commune. Si la punition divine de la tour de Babel a réellement eu lieu, elle n’a visiblement pas su entraver les Homo sapiens dans leur volonté d’échanger, de communiquer et de se relier entre réseaux toujours plus éloignés les uns des autres. À l’ère d’Internet et du « World Wide Web », l’humanité est aujourd’hui un réseau de milliards d’appareils reliés par le protocole IP, communiquant en langage binaire. Et s’il est évident que les usages technologiques ont multiplié par au moins mille les possibilités d’échange et de circulation de l’information, ce qui fait de plus en plus l’objet de débats, de réflexions, de recherches, c’est la façon dont ils favorisent et empêchent la connexion.',
       'Alors que l’humanité n’a jamais été aussi connectée, de nombreuses statistiques laissent entrevoir qu’enchaînés au désir d’envoyer et de recevoir des chaînes de caractères, des réseaux formés sur les mêmes plateformes s’isolent davantage les uns des autres tandis que la solitude s’empare de plus en plus d’utilisateur·ices. Vivre ensemble, encore possible à l’ère des bulles algorithmiques ? Pas sûr du tout. Quant à se comprendre les uns les autres, cela n’a jamais semblé aussi opposé au fait de parler la même langue.',
       'SYSTEM SELF a pour mission de développer d’autres modalités de communication, d’explorer ce qui peut se transmettre et se comprendre au-delà du langage, des représentations et des identités sociales.',

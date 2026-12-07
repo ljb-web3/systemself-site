@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { usePreferences } from '@/lib/preferences'
+import { statusValues, wishesByStatus, validWishes, type ContactStatus as StatusValue, type ContactWish } from '@/lib/contact'
 import { TreeRoots, TreeTrunk, TreeBranches, TreeLeaves } from '@/components/tree/CyberneticTree'
 import { TreeSoil } from '@/components/tree/TreeSoil'
 import { InformationFlow } from '@/components/tree/InformationFlow'
@@ -9,13 +10,13 @@ import { useTreeReconstruction } from '@/components/tree/useTreeReconstruction'
 import './contact.css'
 
 type Phase = 'IDLE' | 'EDITING' | 'SENDING' | 'SUCCESS' | 'ERROR'
-type Status = 'artist-researcher' | 'association' | 'institution' | 'other' | ''
+type Status = StatusValue | ''
 const config = { treeWidth: 320, treeOffset: 220, diamondWidth: 650, diamondHeight: 1100, stroke: 1, floatAmplitude: 8, floatDuration: 8, transmissionDuration: 3.6, glow: .65 } as const
 const copy = {
-  fr: { title: 'CONTACT', status: 'Vous êtes...', categories: ['Artiste/Chercheur', 'Association', 'Institution', 'Autre'], email: 'Adresse email', message: 'Message', transmit: 'TRANSMETTRE', sending: 'TRANSMISSION EN COURS', success: ['MESSAGE', 'TRANSMIS'], newMessage: 'NOUVEAU MESSAGE', required: 'Renseignez le statut, une adresse email valide et un message.', unavailable: "L'envoi est indisponible pour le moment. Votre message est conservé ; réessayez plus tard.", failure: "L'envoi a échoué. Votre message est conservé ; réessayez.", retry: 'RÉESSAYER' },
-  en: { title: 'CONTACT', status: 'You are...', categories: ['Artist/Researcher', 'Association', 'Institution', 'Other'], email: 'Email address', message: 'Message', transmit: 'TRANSMIT', sending: 'SENDING MESSAGE', success: ['MESSAGE', 'TRANSMITTED'], newMessage: 'NEW MESSAGE', required: 'Select a status, enter a valid email address and a message.', unavailable: 'Sending is currently unavailable. Your message is preserved; please try again later.', failure: 'Sending failed. Your message is preserved; please try again.', retry: 'TRY AGAIN' },
+  fr: { title: 'CONTACT', status: 'Vous êtes...', categories: ['Artiste/Chercheur', 'Organisation', 'Autre'], wishes: 'Vous souhaitez...', wishLabels: { collaboration: 'Proposer une collaboration', membership: 'Devenir membre', partnership: 'Devenir partenaire', experiment: 'Participer à une expérimentation', questions: 'Poser une/des question(s)' }, name: 'Nom', optional: 'facultatif', email: 'Adresse email', message: 'Message', transmit: 'TRANSMETTRE', sending: 'TRANSMISSION EN COURS', success: ['MESSAGE', 'TRANSMIS'], newMessage: 'NOUVEAU MESSAGE', required: 'Renseignez les champs obligatoires, une adresse email valide et au moins un souhait.', unavailable: "L'envoi est indisponible pour le moment. Votre message est conservé ; réessayez plus tard.", failure: "L'envoi a échoué. Votre message est conservé ; réessayez.", retry: 'RÉESSAYER' },
+  en: { title: 'CONTACT', status: 'You are...', categories: ['Artist/Researcher', 'Organisation', 'Other'], wishes: 'You would like to...', wishLabels: { collaboration: 'Propose a collaboration', membership: 'Become a member', partnership: 'Become a partner', experiment: 'Participate in an experiment', questions: 'Ask question(s)' }, name: 'Name', optional: 'optional', email: 'Email address', message: 'Message', transmit: 'TRANSMIT', sending: 'SENDING MESSAGE', success: ['MESSAGE', 'TRANSMITTED'], newMessage: 'NEW MESSAGE', required: 'Complete the required fields, enter a valid email address and select at least one request.', unavailable: 'Sending is currently unavailable. Your message is preserved; please try again later.', failure: 'Sending failed. Your message is preserved; please try again.', retry: 'TRY AGAIN' },
 } as const
-const statusValues = ['artist-researcher', 'association', 'institution', 'other'] as const
+
 
 function ContactStatus({ value, onChange, invalid }: { value: Status; onChange: (value: Status) => void; invalid: boolean }) {
   const { language } = usePreferences()
@@ -27,6 +28,18 @@ function ContactStatus({ value, onChange, invalid }: { value: Status; onChange: 
     <fieldset className="contact-status-options"><legend className="sr-only">{t.status}</legend>{statusValues.map((status, index) => <label key={status}>
       <input type="radio" name="contact-status" value={status} checked={value === status} onChange={() => onChange(status)} onClick={close} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); onChange(status); close() } }} />
       <span>{t.categories[index]}</span>
+    </label>)}</fieldset>
+  </details>
+}
+
+function ContactWishes({ status, values, onChange, invalid }: { status: Status; values: ContactWish[]; onChange: (value: ContactWish) => void; invalid: boolean }) {
+  const { language } = usePreferences()
+  const t = copy[language]
+  return <details className="contact-status" onToggle={event => { if (!status) event.currentTarget.open = false }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false }} onKeyDown={event => { if (event.key === 'Escape') { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus() } }}>
+    <summary aria-invalid={invalid} aria-disabled={!status} onClick={event => { if (!status) event.preventDefault() }}>{values.length ? values.map(value => t.wishLabels[value]).join(', ') : t.wishes}</summary>
+    <fieldset className="contact-status-options"><legend className="sr-only">{t.wishes}</legend>{status && wishesByStatus[status].map(value => <label key={value}>
+      <input type="checkbox" name="contact-wishes" value={value} checked={values.includes(value)} onChange={() => onChange(value)} />
+      <span>{t.wishLabels[value]}</span>
     </label>)}</fieldset>
   </details>
 }
@@ -53,12 +66,13 @@ export function FloatingContactLeaf({ children, still }: { children: React.React
   </div>
 }
 
-export function ContactForm({ phase, status, email, message, error, onStatus, onEmail, onMessage, onSubmit }: { phase: Phase; status: Status; email: string; message: string; error: string; onStatus: (value: Status) => void; onEmail: (value: string) => void; onMessage: (value: string) => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
+export function ContactForm({ phase, status, wishes, email, message, error, onStatus, onWishes, onEmail, onMessage, onSubmit }: { phase: Phase; status: Status; wishes: ContactWish[]; email: string; message: string; error: string; onStatus: (value: Status) => void; onWishes: (value: ContactWish) => void; onEmail: (value: string) => void; onMessage: (value: string) => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
   const { language } = usePreferences()
   const t = copy[language]
   return <form className="contact-form" onSubmit={onSubmit} noValidate>
     <h1>{t.title}</h1>
     <ContactStatus value={status} onChange={onStatus} invalid={Boolean(error && !status)} />
+    <ContactWishes status={status} values={wishes} onChange={onWishes} invalid={Boolean(error && !wishes.length)} />
     <label className="contact-email-label" htmlFor="contact-email"><span aria-hidden="true">▸</span>{t.email}</label>
     <input id="contact-email" type="email" autoComplete="email" required value={email} onChange={event => onEmail(event.target.value)} aria-invalid={Boolean(error && !email)} />
     <label className="sr-only" htmlFor="contact-message">{language === 'fr' ? 'Taper le message ici' : 'Type message here'}</label>
@@ -100,14 +114,16 @@ export function TransmissionSignal({ active, reduced, disabled, stage }: { activ
 }
 
 function useContactModel() {
-  const { language } = usePreferences()
+  const { language, mode } = usePreferences()
   const [phase, setPhase] = useState<Phase>('IDLE')
   const [status, setStatus] = useState<Status>('')
+  const [wishes, setWishes] = useState<ContactWish[]>([])
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [received, setReceived] = useState(false)
-  const [step, setStep] = useState<1 | 2>(1)
+  const [step, setStep] = useState<1 | 2 | 3>(1)
   const [motion, setMotion] = useState<'standard' | 'reduced' | 'disabled'>('standard')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
@@ -119,34 +135,36 @@ function useContactModel() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (phase === 'SENDING') return
-    if (!status || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message.trim()) { setError(copy[language].required); setPhase('ERROR'); setStep(2); return }
+    if (!status || !validWishes(status, wishes) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (mode === 'static' ? !name.trim() : !message.trim())) { setError(copy[language].required); setPhase('ERROR'); setStep(!status ? 1 : !wishes.length ? 2 : 3); return }
     setError(''); setPhase('SENDING')
     try {
-      const response = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status, email, message }) })
-      if (!response.ok) { setError(response.status === 503 ? copy[language].unavailable : copy[language].failure); setPhase('ERROR'); setStep(2); return }
+      const response = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status, wishes, email, message, mode, ...(mode === 'static' ? { name: name.trim() } : {}) }) })
+      if (!response.ok) { setError(response.status === 503 ? copy[language].unavailable : copy[language].failure); setPhase('ERROR'); setStep(3); return }
       setPhase('SUCCESS')
       if (motion === 'disabled') setReceived(true)
       else timer.current = setTimeout(() => setReceived(true), (motion === 'reduced' ? 1 : config.transmissionDuration * .85) * 1000)
-    } catch { setError(copy[language].failure); setPhase('ERROR'); setStep(2) }
+    } catch { setError(copy[language].failure); setPhase('ERROR'); setStep(3) }
   }
-  const reset = () => { if (timer.current) clearTimeout(timer.current); setReceived(false); setStatus(''); setEmail(''); setMessage(''); setError(''); setStep(1); setPhase('IDLE') }
-  const changeStatus = (value: Status) => { setStatus(value); setError(''); setPhase('EDITING') }
-  const changeEmail = (value: string) => { setEmail(value); setStep(2); setError(''); setPhase('EDITING') }
-  const changeMessage = (value: string) => { setMessage(value); setStep(2); setError(''); setPhase('EDITING') }
-  return { language, phase, status, email, message, error, received, motion, step, setStep, changeStatus, changeEmail, changeMessage, submit, reset }
+  const reset = () => { if (timer.current) clearTimeout(timer.current); setReceived(false); setStatus(''); setWishes([]); setName(''); setEmail(''); setMessage(''); setError(''); setStep(1); setPhase('IDLE') }
+  const changeStatus = (value: Status) => { setStatus(value); setWishes(current => value ? current.filter(wish => wishesByStatus[value].includes(wish)) : []); setError(''); setPhase('EDITING') }
+  const changeWishes = (value: ContactWish) => { setWishes(current => current.includes(value) ? current.filter(wish => wish !== value) : [...current, value]); setError(''); setPhase('EDITING') }
+  const changeName = (value: string) => { setName(value); setError(''); setPhase('EDITING') }
+  const changeEmail = (value: string) => { setEmail(value); setError(''); setPhase('EDITING') }
+  const changeMessage = (value: string) => { setMessage(value); setError(''); setPhase('EDITING') }
+  return { language, phase, status, wishes, name, email, message, error, received, motion, step, setStep, changeStatus, changeWishes, changeName, changeEmail, changeMessage, submit, reset }
 }
 
 type ContactModel = ReturnType<typeof useContactModel>
 
 export function DynamicContact({ model }: { model: ContactModel }) {
-  const { language, phase, status, email, message, error, received, motion, changeStatus, changeEmail, changeMessage, submit, reset } = model
+  const { language, phase, status, wishes, email, message, error, received, motion, changeStatus, changeWishes, changeEmail, changeMessage, submit, reset } = model
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [stage, setStage] = useState<HTMLElement | null>(null)
   return <section className="contact-transmission" aria-label={copy[language].title} data-phase={phase} data-motion={motion} ref={setStage}>
     <ContactTree side="sender" received={false} />
     <div className="contact-leaf-wrap" onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false) }}>
-      <FloatingContactLeaf still={motion !== 'standard' || hovered || focused || phase === 'SENDING'}>{phase === 'SUCCESS' ? <TransmissionConfirmation onReset={reset} /> : <ContactForm phase={phase} status={status} email={email} message={message} error={error} onStatus={changeStatus} onEmail={changeEmail} onMessage={changeMessage} onSubmit={submit} />}</FloatingContactLeaf>
+      <FloatingContactLeaf still={motion !== 'standard' || hovered || focused || phase === 'SENDING'}>{phase === 'SUCCESS' ? <TransmissionConfirmation onReset={reset} /> : <ContactForm phase={phase} status={status} wishes={wishes} email={email} message={message} error={error} onStatus={changeStatus} onWishes={changeWishes} onEmail={changeEmail} onMessage={changeMessage} onSubmit={submit} />}</FloatingContactLeaf>
     </div>
     <ContactTree side="receiver" received={received} />
     <TransmissionSignal active={phase === 'SUCCESS'} reduced={motion === 'reduced'} disabled={motion === 'disabled'} stage={stage} />
@@ -154,12 +172,12 @@ export function DynamicContact({ model }: { model: ContactModel }) {
 }
 
 export function StaticContact({ model }: { model: ContactModel }) {
-  const { language, phase, status, email, message, error, step, setStep, changeStatus, changeEmail, changeMessage, submit, reset } = model
+  const { language, phase, status, wishes, name, email, message, error, step, setStep, changeStatus, changeWishes, changeName, changeEmail, changeMessage, submit, reset } = model
   const t = copy[language]
   const next = () => {
-    if (!status) return
-    setStep(2)
-    requestAnimationFrame(() => document.getElementById('static-contact-email')?.focus())
+    if (!status || (step === 2 && !wishes.length)) return
+    setStep(step === 1 ? 2 : 3)
+    requestAnimationFrame(() => document.getElementById(step === 1 ? 'static-contact-wish-0' : 'static-contact-name')?.focus())
   }
   return <article className="static-contact editorial-page" data-phase={phase}>
     <header className="editorial-header"><h1>{t.title}</h1></header>
@@ -170,11 +188,19 @@ export function StaticContact({ model }: { model: ContactModel }) {
           <span>{t.categories[index]}</span>
         </label>)}</fieldset>
         <button type="button" className="static-contact-action" disabled={!status} onClick={next}>{language === 'fr' ? 'CONTINUER' : 'CONTINUE'}</button>
+      </div> : step === 2 ? <div className="static-contact-choices">
+        <fieldset><legend className="static-contact-legend">{t.wishes}</legend>{status && wishesByStatus[status].map((value, index) => <label className="static-contact-category" key={value}>
+          <input id={`static-contact-wish-${index}`} type="checkbox" name="static-contact-wishes" value={value} checked={wishes.includes(value)} onChange={() => changeWishes(value)} />
+          <span>{t.wishLabels[value]}</span>
+        </label>)}</fieldset>
+        <button type="button" className="static-contact-action" disabled={!wishes.length} onClick={next}>{language === 'fr' ? 'CONTINUER' : 'CONTINUE'}</button>
       </div> : <form className="static-contact-fields" onSubmit={submit} noValidate>
+        <label htmlFor="static-contact-name">{t.name}</label>
+        <input id="static-contact-name" type="text" autoComplete="name" maxLength={200} required value={name} onChange={event => changeName(event.target.value)} aria-invalid={Boolean(error && !name.trim())} />
         <label htmlFor="static-contact-email">{t.email}</label>
         <input id="static-contact-email" type="email" autoComplete="email" required value={email} onChange={event => changeEmail(event.target.value)} aria-invalid={Boolean(error && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))} />
-        <label htmlFor="static-contact-message">{language === 'fr' ? 'Taper le message ici' : 'Type message here'}</label>
-        <textarea id="static-contact-message" rows={4} maxLength={5000} required value={message} onChange={event => changeMessage(event.target.value)} aria-invalid={Boolean(error && !message.trim())} />
+        <label htmlFor="static-contact-message">{language === 'fr' ? 'Taper le message ici' : 'Type message here'} ({t.optional})</label>
+        <textarea id="static-contact-message" rows={4} maxLength={5000} value={message} onChange={event => changeMessage(event.target.value)} />
         {error && <p className="contact-error" role="alert">{error}</p>}
         <button className="static-contact-action" type="submit" disabled={phase === 'SENDING'}>{phase === 'SENDING' ? t.sending : phase === 'ERROR' ? t.retry : t.transmit}</button>
       </form>}

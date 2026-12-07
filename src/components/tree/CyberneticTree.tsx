@@ -132,7 +132,6 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
     return () => document.removeEventListener('visibilitychange', update)
   }, [])
   const [selected, setSelected] = useState<{ experiment?: Experiment; previewId?: string } | null>(null)
-  const [soilConsultation, setSoilConsultation] = useState(false)
   const [activeField, setActiveField] = useState<FieldId | 'concept' | null>(null)
   const [keyboardTarget, setKeyboardTarget] = useState<string | null>(null)
   useEffect(() => {
@@ -166,7 +165,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
     const timer = window.setTimeout(() => setMissionPhase(next), delay)
     return () => window.clearTimeout(timer)
   }, [missionPhase])
-  const motionPaused = paused || historyEvent !== null || activeField !== null || selected !== null || soilConsultation || missionPhase !== 'idle' || actionsPhase !== 'idle'
+  const motionPaused = paused || historyEvent !== null || activeField !== null || selected !== null || missionPhase !== 'idle' || actionsPhase !== 'idle'
   const reconstruction = useTreeReconstruction(paused)
   const [consultationReady, setConsultationReady] = useState(true)
   useEffect(() => {
@@ -175,13 +174,6 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
     const timer = window.setTimeout(() => setConsultationReady(true), 4500)
     return () => window.clearTimeout(timer)
   }, [historyEvent, consultationReady])
-  const [soilPending, setSoilPending] = useState(false)
-  useEffect(() => {
-    if (soilPending && consultationReady) {
-      setSoilPending(false)
-      setSoilPhase('opening')
-    }
-  }, [soilPending, consultationReady])
   const selectExperiment = (experiment: Experiment | undefined, id: string) => {
     setSelected(experiment ? { experiment } : { previewId: id })
     if (experiment) onExperimentSelect?.(experiment)
@@ -200,6 +192,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
   return <div ref={reconstruction.root} className="cybernetic-tree" style={missionStyle} data-mission-phase={missionPhase} data-motion-paused={motionPaused} data-motion-inactive={inactive} onClickCapture={event => {
     const target = event.target as Element
     if (target.closest('.tree-consultation, .tree-motion-toggle, .tree-leaf-pagination')) return
+    if (target.closest('#tree-soil, [data-tree-target="soil-trigger"]')) return
     if (target.closest('[disabled], [aria-disabled="true"]')) return
     if (target.closest('svg') || target.closest('.tree-semantic-navigation button')) {
       const historyId = target.closest('.tree-history-anchor')?.getAttribute('data-content-id')
@@ -220,7 +213,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
     <nav className="tree-semantic-navigation" aria-label={language === 'fr' ? 'Contenus de l’arbre cybernétique' : 'Cybernetic tree content'} onFocusCapture={event => setKeyboardTarget((event.target as HTMLElement).dataset.treeTarget ?? null)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setKeyboardTarget(null) }}>
       <ul>
         <li><Link href={routes.content('history', language)}>{language === 'fr' ? 'Racines : histoire' : 'Roots: history'}</Link><ol>{historyEvents.map(event => <li key={event.id}><button type="button" data-tree-target={`anchor-${event.id}`} aria-controls={`anchor-${event.id}`} aria-haspopup="dialog" onClick={() => setHistoryEvent(event)}>{event.year} : {event.copy[language].title}</button></li>)}</ol></li>
-        <li><button type="button" data-tree-target="soil-trigger" aria-controls="soil-trigger" aria-haspopup="dialog" onClick={() => setSoilConsultation(true)}>{language === 'fr' ? 'Sol : matières d’exploration' : 'Soil: exploration subjects'}</button></li>
+        <li><button type="button" data-tree-target="soil-trigger" aria-controls="soil-trigger" aria-expanded={soilPhase === 'open'} onClick={() => { if (missionPhase === 'idle' && soilPhase === 'idle' && actionsPhase === 'idle') setSoilPhase('opening') }}>{language === 'fr' ? 'Sol : matières d’exploration' : 'Soil: exploration subjects'}</button></li>
         <li><button type="button" data-tree-target="concept-access" aria-controls="concept-access" aria-haspopup="dialog" onClick={() => setActiveField('concept')}>{language === 'fr' ? 'Tronc : concept' : 'Trunk: concept'}</button></li>
         <li><button type="button" data-tree-target="mission-access" aria-controls="mission-access" aria-haspopup="dialog" onClick={() => setMissionPhase('opening')}>{language === 'fr' ? 'Tronc : mission' : 'Trunk: mission'}</button></li>
         <li><button type="button" data-tree-target="actions-trigger" aria-controls="actions-trigger" aria-haspopup="dialog" onClick={() => setActionsPhase('watering')}>{language === 'fr' ? 'Actions' : 'Actions'}</button></li>
@@ -235,7 +228,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
       <TreeBranches language={language} onSelect={field => { if (missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle') setActiveField(field) }} />
       <TreeLeaves />
       <TreeActions watering={actionsPhase === 'watering'} available={missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle'} onSelect={() => setActionsPhase('watering')} />
-      <TreeSoil language={language} phase={soilPhase} available={missionPhase === 'idle' && soilPhase === 'idle' && actionsPhase === 'idle'} onSelect={() => setSoilPending(true)} onClose={() => setSoilPhase('closing')} />
+      <TreeSoil language={language} phase={soilPhase} available={missionPhase === 'idle' && soilPhase === 'idle' && actionsPhase === 'idle'} onSelect={() => setSoilPhase('opening')} onClose={() => setSoilPhase('closing')} />
       <InformationFlow paused={motionPaused || inactive} />
       <FloatingLeaves language={language} paused={motionPaused} onSelect={(experiment, id) => { if (missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle') selectExperiment(experiment, id) }} />
     </svg>
@@ -244,7 +237,6 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
     {historyEvent && <TreeConsultation event={historyEvent} language={language} onClose={() => setHistoryEvent(null)} />}
     {activeField && <TreeConsultation field={activeField} language={language} onClose={() => setActiveField(null)} />}
     {selected && <TreeConsultation {...selected} language={language} onClose={() => setSelected(null)} />}
-    {soilConsultation && <TreeConsultation field="subjects" language={language} onClose={() => setSoilConsultation(false)} />}
     {(missionPhase === 'open' || missionPhase === 'closing') && <TreeConsultation field="mission" language={language} closing={missionPhase === 'closing'} onClose={() => setMissionPhase('closing')} />}
     </>}
   </div>

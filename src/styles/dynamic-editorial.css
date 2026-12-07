@@ -1,4 +1,12 @@
 /* Consultation-only motion; static illustrations remain unchanged. */
+@media(min-width:701px) {
+  .tree-consultation .editorial-paragraph,
+  .tree-consultation .editorial-lead,
+  .tree-consultation .history-overlay-paragraph,
+  .tree-consultation .terminal-title,
+  .tree-consultation .experiment-meta,
+  .tree-consultation .dynamic-experiment-link { font-family:var(--font-sans); letter-spacing:normal; }
+}
 @media(max-width:700px) {
   .cybernetic-tree .mission-trigger { justify-content:center; padding-inline:0; }
   .cybernetic-tree .mission-trigger .mission-label { animation:none; }
@@ -23,6 +31,7 @@
   .tree-consultation .tree-consultation-toolbar > .tree-consultation-close { position:absolute; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:10; }
 }
 .dynamic-experiment-title-mobile { display:none; }
+.dynamic-experiment .typed-title-muted { color:var(--muted-foreground); }
 @media(max-width:700px) {
   .dynamic-experiment-title-desktop { display:none; }
   .dynamic-experiment-title-mobile { display:block; }
