@@ -29,10 +29,10 @@ export function StaticIllustration({ kind, dynamic = false }: { kind: 'brain' | 
       <g className="human-phone" fill="var(--background)">
         <path vectorEffect="non-scaling-stroke" d="M-7 365H22V425H-7ZM-3 372H18V413H-3ZM4 418H11" />
       </g>
-      <g className="human-information" strokeWidth="2.5">
-        <path className="human-information-signal" pathLength="1000" vectorEffect="non-scaling-stroke" d="M120 18V47L108 66L120 103V150V267L83 305L54 359L65 496L87 512L85 654L80 771" />
-        <path className="human-information-signal" pathLength="1000" vectorEffect="non-scaling-stroke" d="M143 771L138 654L137 512L160 496L171 359L157 305L149 267L168 218L157 165L183 132L190 123L182 104L199 79" />
-        <path className="human-information-signal" pathLength="1000" vectorEffect="non-scaling-stroke" d="M7 393L21 380L41 294L62 208L48 170L46 132L83 165L120 150L157 165L164 208L185 294L205 380L216 399" />
+      <g className="human-information" stroke="#fff" strokeWidth="3" strokeLinecap="round">
+        <path className="human-information-signal" pathLength="1000" vectorEffect="non-scaling-stroke" d="M120 150V267H91L83 305L54 359L65 496L68 637L63 758L38 778V800H91L100 776L103 651L107 511L111 451" />
+        <path className="human-information-signal" pathLength="1000" vectorEffect="non-scaling-stroke" d="M132 800L122 776L119 651L115 511L111 451L133 374L171 359L157 305L149 267L168 218L157 165L183 132L141 116V94L156 72V18L144 0H96L84 18V72L99 94V116L120 139L141 116" />
+        <path className="human-information-signal" pathLength="1000" vectorEffect="non-scaling-stroke" d="M10 430V399L21 380L41 294L62 208L48 170L30 153L46 132L83 165L120 150L157 165L183 132L199 153L212 276L199 288L185 294L205 380L216 399V430" />
       </g>
     </>}
     {kind === 'brain' && <>
