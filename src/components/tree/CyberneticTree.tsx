@@ -123,6 +123,7 @@ export function TreeLeaves() {
 
 export function CyberneticTree({ language, onExperimentSelect }: { language: Language; onExperimentSelect?: (experiment: Experiment) => void }) {
   const [historyEvent, setHistoryEvent] = useState<HistoryEvent | null>(null)
+  const [historyAnt, setHistoryAnt] = useState<{ x: number; y: number } | null>(null)
   const [paused, setPaused] = useState(false)
   const [inactive, setInactive] = useState(false)
   useEffect(() => {
@@ -170,8 +171,8 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
   const [consultationReady, setConsultationReady] = useState(true)
   useEffect(() => {
     if (!historyEvent || consultationReady) return
-    // Mobile browsers can throttle SVG animation frames; never strand a selected date.
-    const timer = window.setTimeout(() => setConsultationReady(true), 4500)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(() => { setHistoryAnt(null); setConsultationReady(true) }, reduced ? 0 : 2400)
     return () => window.clearTimeout(timer)
   }, [historyEvent, consultationReady])
   const selectExperiment = (experiment: Experiment | undefined, id: string) => {
@@ -192,6 +193,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
   return <div ref={reconstruction.root} className="cybernetic-tree" style={missionStyle} data-mission-phase={missionPhase} data-motion-paused={motionPaused} data-motion-inactive={inactive} onClickCapture={event => {
     const target = event.target as Element
     if (target.closest('.tree-consultation, .tree-motion-toggle, .tree-leaf-pagination')) return
+    if (historyAnt) { event.stopPropagation(); return }
     if (target.closest('#tree-soil, [data-tree-target="soil-trigger"]')) return
     if (target.closest('[disabled], [aria-disabled="true"]')) return
     if (target.closest('svg') || target.closest('.tree-semantic-navigation button')) {
@@ -199,8 +201,21 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
         ?? target.closest('[data-tree-target^="anchor-"]')?.getAttribute('data-tree-target')?.slice('anchor-'.length)
       if (historyId && missionPhase === 'idle' && actionsPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing') {
         const selectedEvent = historyEvents.find(item => item.id === historyId)
-        if (selectedEvent) setHistoryEvent(selectedEvent)
+        if (selectedEvent) {
+          event.stopPropagation()
+          const anchor = document.getElementById(`anchor-${historyId}`)
+          const svg = reconstruction.root.current?.querySelector('svg')
+          const bounds = anchor?.querySelector('button')?.getBoundingClientRect()
+          const matrix = svg?.getScreenCTM()
+          const fallback = historyLayout[historyEvents.indexOf(selectedEvent)]
+          const point = bounds && matrix ? new DOMPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2).matrixTransform(matrix.inverse()) : fallback
+          setHistoryAnt({ x: point.x, y: point.y })
+          setConsultationReady(false)
+          setHistoryEvent(selectedEvent)
+          return
+        }
       }
+      if (historyId) { event.stopPropagation(); return }
       if (target.closest('button, [role="button"]')) setConsultationReady(false)
       const editorial = target.closest('[data-content-id]')?.getAttribute('data-content-id')
         || target.closest('[data-tree-target]')?.getAttribute('data-tree-target')?.replace(/^branch-/, '')
@@ -231,6 +246,21 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
       <TreeSoil language={language} phase={soilPhase} available={missionPhase === 'idle' && soilPhase === 'idle' && actionsPhase === 'idle'} onSelect={() => setSoilPhase('opening')} onClose={() => setSoilPhase('closing')} />
       <InformationFlow paused={motionPaused || inactive} />
       <FloatingLeaves language={language} paused={motionPaused} onSelect={(experiment, id) => { if (missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle') selectExperiment(experiment, id) }} />
+      {historyAnt && <g transform={`translate(${historyAnt.x} ${historyAnt.y})`} pointerEvents="none" aria-hidden="true">
+        <g className="history-date-ant" fill="var(--background)" stroke="var(--foreground)" strokeWidth="2">
+          <g className="history-date-ant-legs" fill="none">
+            <path d="M-7 -8H-24V-28M7 0H24V22M-7 12H-21V35" />
+            <path className="history-date-ant-alternate" d="M7 -8H24V-28M-7 0H-24V22M7 12H21V35" />
+          </g>
+          <path fill="none" d="M-6 -30V-45H-18M6 -30V-45H18" />
+          <rect x="-11" y="-31" width="22" height="18" />
+          <path d="M0 -13V-8M0 16V23" />
+          <rect x="-7" y="-8" width="14" height="24" />
+          <rect x="-13" y="23" width="26" height="31" />
+          <path d="M-13 34H13M-13 43H13" />
+          <path d="M-6 -25V-22M6 -25V-22" />
+        </g>
+      </g>}
     </svg>
     {consultationReady && <>
     {actionsPhase === 'open' && <TreeConsultation field="actions" language={language} onClose={() => setActionsPhase('idle')} />}

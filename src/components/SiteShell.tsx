@@ -67,6 +67,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </div>
     </header>
     <main id="main-content" tabIndex={-1}>{children}</main>
-    <footer className="site-footer"><a className="footer-legal" href="/statuts-system-self.pdf" target="_blank" rel="noopener noreferrer"><span className="footer-legal-desktop">{language === 'fr' ? 'Association loi 1901' : 'Association under the 1901 french law'}</span><span className="footer-legal-mobile">{language === 'fr' ? 'Association loi 1901' : 'Association under the 1901 law'}</span></a><nav className="footer-links" aria-label={language === 'fr' ? 'Liens complémentaires' : 'Additional links'}><Link href={routes.blog}>BLOG</Link><Link href={routes.content('contact', language)}>CONTACT</Link></nav></footer>
+    <footer className="site-footer"><a className="footer-legal" href={language === 'fr' ? '/statuts-system-self.pdf' : '/articles-of-association-system-self.pdf'} target="_blank" rel="noopener noreferrer"><span className="footer-legal-desktop">{language === 'fr' ? 'Association loi 1901' : 'Association under the 1901 french law'}</span><span className="footer-legal-mobile">{language === 'fr' ? 'Association loi 1901' : 'Association under the 1901 law'}</span></a><nav className="footer-links" aria-label={language === 'fr' ? 'Liens complémentaires' : 'Additional links'}><Link href={routes.blog}>BLOG</Link><Link href={routes.content('contact', language)}>CONTACT</Link></nav></footer>
   </div>
 }

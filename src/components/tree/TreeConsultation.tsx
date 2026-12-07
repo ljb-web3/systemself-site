@@ -8,7 +8,7 @@ import { ui } from '@/i18n/ui'
 import { Terminal } from '../Terminal'
 import { EditorialText, ExplorationMattersContent } from '../EditorialContent'
 import { missionConfig } from './missionConfig'
-import { RootAnt } from '../history/RootAnt'
+import { HistoricalAnimation } from '../HistoricalAnimation'
 import { StaticContentView } from '../StaticContentView'
 import { staticApproaches } from '@/content/static'
 import { dynamicHistoryEntry } from '@/content/dynamic'
@@ -64,7 +64,7 @@ export function TreeConsultation({ field, experiment, event, previewId, language
     <div className="tree-consultation-toolbar"><button ref={closeButton} type="button" className="tree-consultation-close" onClick={onClose} aria-label={language === 'fr' ? 'Fermer la consultation' : 'Close content'}>×</button></div>
     {experiment ? <DynamicExperimentView id={experiment.id} language={language} onBack={onClose} /> : editorialPage ? <StaticContentView id={field} dynamic onBack={onClose} /> : event ? <div className="history-overlay-content">
       <h1 className="history-overlay-year">{event.year}</h1>
-      <RootAnt key={event.id} language={language} />
+      <HistoricalAnimation eventId={event.id} language={language} />
       <p className="history-overlay-paragraph dynamic-history-image" aria-label={historyCopy}><em>{historyCopy.slice(0, characters)}</em><span className="history-overlay-cursor" aria-hidden="true">_</span></p>
       {historyEntry?.paragraphs.map((text, index) => <p className="history-overlay-paragraph dynamic-history-narrative" key={index}>{text}</p>)}
     </div> : <Terminal title={title.toUpperCase()} titleId="tree-consultation-title" className={approach ? 'approach-terminal' : ''}>

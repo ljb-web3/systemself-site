@@ -1,17 +1,4 @@
 .historical-animation { margin:clamp(24px,5vw,56px) 0; color:var(--foreground); min-width:0; }
-.root-ant-emergence { animation:root-ant-emerge 5s ease-in-out both; }
-.root-ant-body { animation:root-ant-sway .7s ease-in-out 7 alternate; }
-.root-ant-leg { transform-box:view-box; transform-origin:0 10px; animation:root-ant-step .35s ease-in-out 14 alternate; }
-.root-ant-leg--middle { animation-direction:alternate-reverse; }
-.root-ant[data-paused='true'] .root-ant-emergence,.root-ant[data-paused='true'] .root-ant-body,.root-ant[data-paused='true'] .root-ant-leg { animation-play-state:paused; }
-@keyframes root-ant-emerge { from { transform:translate(320px,330px) scale(.15); opacity:0; } 15% { opacity:1; } to { transform:translate(320px,145px) scale(1); opacity:1; } }
-@keyframes root-ant-sway { from { transform:rotate(-3deg); } to { transform:rotate(3deg); } }
-@keyframes root-ant-step { from { transform:rotate(-9deg); } to { transform:rotate(9deg); } }
-@media(prefers-reduced-motion:reduce) {
-  .root-ant-emergence { animation:none; transform:translate(320px,145px); }
-  .root-ant-body,.root-ant-leg { animation:none; }
-  .root-ant .historical-animation-controls { display:none; }
-}
 .historical-animation-caption { color:var(--muted-foreground); font:400 12px/1.5 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; }
 .historical-animation-description { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .historical-animation-stage { display:block; width:100%; height:auto; min-height:240px; max-height:520px; }

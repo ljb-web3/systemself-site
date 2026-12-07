@@ -1,6 +1,18 @@
 .mode-view--dynamic { width:100%; min-height:0; margin:clamp(8px,2dvh,24px) auto 0; }
 @media(min-width:901px) { .mode-view--dynamic { margin-top:calc(clamp(8px,2dvh,24px) + 1cm); } }
 .cybernetic-tree { position:relative; width:min(100%,1400px); margin:0 auto; overflow:hidden; color:var(--foreground); }
+.history-date-ant { animation:history-date-ant-walk 2.4s ease-in-out both; }
+.history-date-ant-legs > path { transform-origin:0 4px; animation:history-date-ant-stride .18s ease-in-out infinite alternate; }
+.history-date-ant-legs > .history-date-ant-alternate { animation-direction:alternate-reverse; }
+@keyframes history-date-ant-walk {
+  0% { opacity:0; transform:translate(0,20px) scale(.15); }
+  22% { opacity:1; transform:translate(0,-12px) scale(1); }
+  48% { transform:translate(18px,-48px) rotate(25deg); }
+  75% { opacity:1; transform:translate(42px,-80px) rotate(-12deg); }
+  100% { opacity:1; transform:translate(30px,-115px) rotate(-12deg); }
+}
+@keyframes history-date-ant-stride { from { transform:translateY(-3px); } to { transform:translateY(3px); } }
+@media(prefers-reduced-motion:reduce) { .history-date-ant,.history-date-ant-legs > path { animation:none; } }
 .cybernetic-tree svg { display:block; width:100%; height:auto; overflow:visible; }
 .tree-path { fill:none; stroke:var(--foreground); stroke-linecap:square; stroke-linejoin:miter; vector-effect:non-scaling-stroke; }
 .tree-path--primary { stroke-width:1.55; }
