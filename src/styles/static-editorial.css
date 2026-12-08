@@ -30,7 +30,6 @@
 .static-experiment-description a { text-decoration:underline; text-underline-offset:.2em; }
 .static-editorial[data-content-id='fields'] > .editorial-paragraph,
 .static-editorial[data-content-id='fields'] > .static-framework > .editorial-paragraph { margin-left:auto; margin-right:0; text-align:right; font-style:italic; }
-.static-editorial .static-action-statement { font-size:calc(clamp(16px,1.35vw,20px) + 2px); }
 .static-editorial strong { font-weight:700; }
 .static-illustration { display:block; width:100%; max-width:240px; height:auto; }
 .static-approach { display:grid; grid-template-columns:minmax(0,1fr) minmax(140px,240px); gap:clamp(24px,5vw,80px); align-items:center; }

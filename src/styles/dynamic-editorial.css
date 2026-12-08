@@ -106,8 +106,8 @@ html .tree-consultation--page::-webkit-scrollbar,html .tree-consultation--histor
 @keyframes human-information-flow { from { stroke-dashoffset:1000; } to { stroke-dashoffset:0; } }
 .human-motion-control { display:block; min-height:44px; margin:0 0 1.5rem auto; padding:.5rem; border:0; background:transparent; font:400 .8rem/1.5 var(--font-mono); }
 .dynamic-editorial[data-signals-paused='true'] .human-information-signal { animation-play-state:paused; }
-.tree-consultation .dynamic-editorial .static-action-statement { font-size:17px; }
 .tree-consultation .dynamic-editorial .static-concept-copy > p:last-child { margin-bottom:0; }
+.dynamic-editorial .static-concept-layout { margin-bottom:1rem; }
 .tree-consultation .dynamic-editorial .static-mission-copy > p:last-child { margin-bottom:0; }
 .tree-consultation .dynamic-history-image,.tree-consultation .dynamic-history-narrative { top:0; min-height:0; margin-bottom:1.5rem; width:min(100%,58ch); }
 .dynamic-history-image em { font-style:italic; }

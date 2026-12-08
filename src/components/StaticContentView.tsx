@@ -58,12 +58,12 @@ export function StaticContentView({ id, dynamic = false, onBack }: { id: StaticC
     </nav>}
     {id === 'concept' ? <>
       {paragraphs(copy.paragraphs?.slice(0, 1))}
-      <blockquote className="static-quote"><p lang="en">“We” May Be in This Together, but We Are Not All Human and We Are Not One and the Same</p><cite>Rosi Braidotti</cite></blockquote>
+      <blockquote className="static-quote"><p lang="en">“We May Be in This Together, but We Are Not All Human and We Are Not One and the Same</p><cite>Rosi Braidotti</cite></blockquote>
       <div className="static-concept-layout"><div className="static-concept-copy">
         {paragraphs(copy.paragraphs?.slice(1, 8))}
       </div><div className="static-concept-human"><StaticIllustration kind="human" dynamic={dynamic} /></div></div>
-      {dynamic && <button className="human-motion-control" type="button" aria-pressed={motionPaused} onClick={() => setMotionPaused(value => !value)}>{fr ? (motionPaused ? "Reprendre l'animation" : "Suspendre l'animation") : (motionPaused ? 'Resume animation' : 'Pause animation')}</button>}
       {paragraphs(copy.paragraphs?.slice(8))}
+      {dynamic && <button className="human-motion-control" type="button" aria-pressed={motionPaused} onClick={() => setMotionPaused(value => !value)}>{fr ? (motionPaused ? "Reprendre l'animation" : "Suspendre l'animation") : (motionPaused ? 'Resume animation' : 'Pause animation')}</button>}
     </> : id === 'mission' ? <div className="static-mission-layout"><div className="static-mission-copy">
       <p className="editorial-paragraph">{mobileParagraph(internetPosition < 0 ? missionParagraphs[0] : missionParagraphs[0].slice(0, internetPosition).trim(), fr ? 'Si la punition divine' : 'If the divine punishment')}</p>
       {internetPosition >= 0 && <p className="editorial-paragraph">{inlineText(missionParagraphs[0].slice(internetPosition))}</p>}
@@ -80,7 +80,7 @@ export function StaticContentView({ id, dynamic = false, onBack }: { id: StaticC
     </>}
     {id === 'experiments' && <ol className="history-timeline static-experiments">{staticExperiments.map(experiment => <li key={experiment.id}>
       <span className="history-year">{experiment.year}</span><div className="history-detail"><h2>{experimentName(experiment.name, experiment.id)}</h2>
-        <p>{experiment.copy[language].format}</p><p><a href={experiment.href} target="_blank" rel="noopener noreferrer">systemself.xyz <span aria-hidden="true">↗</span><span className="sr-only"> — {experiment.name}, {fr ? 'nouvel onglet' : 'new tab'}</span></a></p><p>{experiment.copy[language].audience}</p>
+        <p>{experiment.copy[language].format}</p><p><a href={experiment.href} target="_blank" rel="noopener noreferrer">{experiment.name.toLowerCase()} <span aria-hidden="true">↗</span><span className="sr-only"> — {experiment.name}, {fr ? 'nouvel onglet' : 'new tab'}</span></a></p><p>{experiment.copy[language].audience}</p>
       </div>
     </li>)}</ol>}
     {id === 'descriptions' && [...staticExperiments].reverse().map(experiment => <section className="editorial-section static-experiment-description" id={`experiment-${experiment.id}`} key={experiment.id}>
