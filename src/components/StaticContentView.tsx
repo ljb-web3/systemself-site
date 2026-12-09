@@ -33,7 +33,7 @@ export function StaticContentView({ id, dynamic = false, onBack }: { id: StaticC
     if (text === "L'histoire de SYSTEM SELF reste à écrire ensemble.") return <em>{text}</em>
     if (id === 'mission' || id === 'concept') return text.split(/(SYSTEM SELF)/g).map((part, index) => part === 'SYSTEM SELF' ? <strong key={index}>{part}</strong> : part)
     if (id === 'actions') return text.split(/(SYSTEM SELF|sphère publique|sphère privée|associations|institutions culturelles|chercheurs|artistes|technologistes|public sphere|private sphere|cultural institutions|researchers|artists|technologists)/g).map((part, index) => part === 'SYSTEM SELF' ? <em key={index}>{part}</em> : /^(sphère publique|sphère privée|associations|institutions culturelles|chercheurs|artistes|technologistes|public sphere|private sphere|cultural institutions|researchers|artists|technologists)$/.test(part) ? <strong key={index}>{part}</strong> : part)
-    if (id === 'descriptions') return text.split(/(SYSTEMSELF\.XYZ)/g).map((part, index) => part === 'SYSTEMSELF.XYZ' ? <a key={index} href="https://systemself.xyz" target="_blank" rel="noopener noreferrer">{part}</a> : part)
+    if (id === 'descriptions') return text.split(/(SYSTEMSELF\.XYZ|SYSTEM SELF\.ART)/g).map((part, index) => part === 'SYSTEMSELF.XYZ' || part === 'SYSTEM SELF.ART' ? <a key={index} href={part === 'SYSTEMSELF.XYZ' ? 'https://systemself.xyz' : 'https://systemself.art'} target="_blank" rel="noopener noreferrer">{part}</a> : part)
     return <BrandText text={text} />
   }
   const paragraphs = (items?: string[]) => items?.map((text, index) => <p className={`editorial-paragraph${id === 'actions' && text.startsWith('SYSTEM SELF') ? ' static-action-statement' : ''}`} key={index}>{inlineText(text)}</p>)
@@ -94,7 +94,7 @@ export function StaticContentView({ id, dynamic = false, onBack }: { id: StaticC
       ] : [
         'SYSTEM SELF explores the subjective and physiological dimensions of human connection through altered states of consciousness and technological devices.',
         'Hypnosis offers a way to modulate our subjective experience and explore new forms of interpersonal connection. Technology provides a tool for observing the physiological phenomena accompanying these experiences.',
-        'At the intersection of hypnosis, social experimentation and technology, HACKING CONNECTION takes two complementary forms: PRIVATE and LIVE.',
+        'At the intersection of altered states of consciousness, social experimentation and technology, HACKING CONNECTION takes two complementary forms: PRIVATE and LIVE.',
       ])}
     </section>}
     {id === 'hacking-connection' && <>

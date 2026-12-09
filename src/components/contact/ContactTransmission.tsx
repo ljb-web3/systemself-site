@@ -82,7 +82,7 @@ function ContactSelection({ name, label, value, options, onChange, placeholder }
 function ExperimentSelections({ experiment, participation, onExperiment, onParticipation }: { experiment: string; participation: string; onExperiment: (value: string) => void; onParticipation: (value: string) => void }) {
   const { language } = usePreferences()
   return <>
-    <ContactSelection name="contact-experiment" label={language === 'fr' ? 'Sélectionner une expérimentation' : 'Select an experiment'} value={experiment} options={[{ value: 'hacking-connection', label: 'HACKING CONNECTION' }]} onChange={onExperiment} />
+    <ContactSelection name="contact-experiment" placeholder={language === 'fr' ? 'Sélectionner l’expérimentation' : 'Select'} label={language === 'fr' ? 'Sélectionner l’expérimentation' : 'Select an experiment'} value={experiment} options={[{ value: 'hacking-connection', label: 'HACKING CONNECTION' }]} onChange={onExperiment} />
     {experiment && <ContactSelection name="contact-participation" placeholder={language === 'fr' ? 'Vous êtes' : 'You are'} label={language === 'fr' ? 'Sélectionner Couple ou Solo' : 'Select Couple or Solo'} value={participation} options={[{ value: 'couple', label: 'Couple' }, { value: 'solo', label: 'Solo' }]} onChange={onParticipation} />}
   </>
 }

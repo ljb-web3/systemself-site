@@ -151,7 +151,7 @@ export const staticExperiments = [
   } },
   { id: '01', name: 'SYSTEM SELF.ART', year: 2026, href: 'https://systemself.art', copy: {
     fr: { format: 'Site internet, œuvre artistique sociale interactive, performance', audience: 'Publique/privée, particuliers', paragraphs: [
-      'EXPÉRIMENTATION 01 est composée de quatre interactions filmées. Des personnes appariées complètement au hasard ont été invitées à partager un moment de présence, sans échange verbal ni contact physique.',
+      'SYSTEM SELF.ART est composée de quatre interactions filmées. Des personnes appariées complètement au hasard ont été invitées à partager un moment de présence, sans échange verbal ni contact physique.',
       'Dans cette expérimentation, le spectateur, loin d’être simple observateur, devient à son tour participant en évaluant les personnes observées et la connexion qui semble ou non émerger. Ses réponses sont ensuite confrontées à celles des sujets filmés.',
       'Dissimulation progressive des informations identitaires, modification des conditions d’observation et multiplication des points de vue font de cette expérimentation artistique une expérience sociale ainsi qu’un objet alternatif de recherche en sciences sociales. Cette expérimentation révèle la faillibilité de notre compréhension des autres et de leurs relations, et surtout en quoi celle-ci est extrêmement conditionnée et biaisée.',
       'Le dispositif existe sous plusieurs formes : sous une forme complètement numérique, constamment ouverte à la participation, et sous la forme d’une série de questions posées de façon interactive à plusieurs personnes dans un espace physique.',

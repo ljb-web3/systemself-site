@@ -247,7 +247,7 @@ export function CyberneticTree({ language, onExperimentSelect }: { language: Lan
       <InformationFlow paused={motionPaused || inactive} />
       <FloatingLeaves language={language} paused={motionPaused} onSelect={(experiment, id) => { if (missionPhase === 'idle' && soilPhase !== 'opening' && soilPhase !== 'closing' && actionsPhase === 'idle') selectExperiment(experiment, id) }} />
       {historyAnt && <g transform={`translate(${historyAnt.x} ${historyAnt.y})`} pointerEvents="none" aria-hidden="true">
-        <g className="history-date-ant" fill="#000" stroke="#000" strokeWidth="2">
+        <g className="history-date-ant" fill="var(--foreground)" stroke="var(--foreground)" strokeWidth="2">
           <g transform="scale(.5)">
           <g className="history-date-ant-legs" fill="none">
             <path d="M-7 -8H-24V-28M7 0H24V22M-7 12H-21V35" />
