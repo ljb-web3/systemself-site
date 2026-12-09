@@ -43,6 +43,7 @@ const languageFor = (pair: Pair, pathname: string): Language | undefined => pair
 export function resolveRoute(pathname: string): RouteMatch | null {
   const path = pathname.replace(/\/$/, '') || '/'
   if (path === '/') return { kind: 'home' }
+  if (path === '/experimentations/descriptions' || path === '/experiments/descriptions') return { kind: 'staticContent', id: 'descriptions', language: path.startsWith('/experimentations/') ? 'fr' : 'en' }
   for (const [id, pair] of Object.entries(staticPaths) as [StaticContentId, Pair][]) {
     if (pair.fr.split('/').length > 2 && (path === pair.fr || path === pair.en)) return { kind: 'staticContent', id, language: languageFor(pair, path) }
   }

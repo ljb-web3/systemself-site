@@ -1,12 +1,12 @@
 import type { EditorialCopy, Language, Localized } from './schema'
 
 // Editorial source: systemself-site-statique.pdf. Kept separate from the dynamic tree.
-export type StaticContentId = 'introduction' | 'history' | 'concept' | 'mission' | 'fields' | 'actions' | 'experiments' | 'descriptions'
+export type StaticContentId = 'introduction' | 'history' | 'concept' | 'mission' | 'fields' | 'actions' | 'experiments' | 'descriptions' | 'ongoing' | 'hacking-connection'
 export const staticGroups: { root: StaticContentId; children: StaticContentId[] }[] = [
   { root: 'introduction', children: [] },
   { root: 'concept', children: ['mission'] },
   { root: 'fields', children: ['actions'] },
-  { root: 'experiments', children: ['descriptions'] },
+  { root: 'experiments', children: ['ongoing', 'descriptions'] },
 ]
 export const staticPaths: Record<StaticContentId, Localized<string>> = {
   introduction: { fr: '/introduction', en: '/introduction' },
@@ -16,7 +16,9 @@ export const staticPaths: Record<StaticContentId, Localized<string>> = {
   fields: { fr: '/approches', en: '/approaches' },
   actions: { fr: '/approches/actions', en: '/approaches/actions' },
   experiments: { fr: '/experimentations', en: '/experiments' },
-  descriptions: { fr: '/experimentations/descriptions', en: '/experiments/descriptions' },
+  descriptions: { fr: '/experimentations/terminees', en: '/experiments/completed' },
+  ongoing: { fr: '/experimentations/en-cours', en: '/experiments/ongoing' },
+  'hacking-connection': { fr: '/experimentations/en-cours/hacking-connection', en: '/experiments/ongoing/hacking-connection' },
 }
 export const staticHref = (id: StaticContentId, language: Language) => staticPaths[id][language]
 export const staticContent: Record<StaticContentId, Localized<EditorialCopy>> = {
@@ -98,7 +100,23 @@ export const staticContent: Record<StaticContentId, Localized<EditorialCopy>> = 
     ] },
   },
   experiments: { fr: { title: 'Liste non exhaustive', navigationLabel: 'Expérimentations' }, en: { title: 'A non-exhaustive list', navigationLabel: 'Experiments' } },
-  descriptions: { fr: { title: 'En cours, à venir, terminées', navigationLabel: 'Descriptions' }, en: { title: 'Ongoing, upcoming, completed', navigationLabel: 'Descriptions' } },
+  descriptions: { fr: { title: 'Expérimentations terminées', navigationLabel: 'Terminées' }, en: { title: 'Completed experiments', navigationLabel: 'Completed' } },
+  ongoing: {
+    fr: { title: 'Expérimentations en cours', navigationLabel: 'En cours' },
+    en: { title: 'Ongoing experiments', navigationLabel: 'Ongoing' },
+  },
+  'hacking-connection': {
+    fr: { title: 'HACKING CONNECTION', navigationLabel: 'HACKING CONNECTION', paragraphs: [
+      "HACKING CONNECTION propose une séance en binôme où les participant.e.s sont invité.e.s à faire l’expérience de l’autre, laisser leurs états (émotions, sensations, sentiments) être modifiés et leur relation être transformée.",
+      'La séance est gratuite, privée, confidentielle et accessible sur réservation. Chaque séance s’inscrit dans une démarche expérimentale et non thérapeutique.\nIl est possible de participer seul ou à deux. Les personnes s’inscrivant seules seront, si possible, mises en relation avec un.e autre participant.e.',
+    ] },
+    en: { title: 'HACKING CONNECTION', navigationLabel: 'HACKING CONNECTION', paragraphs: [
+      'HACKING CONNECTION offers a session in pairs, inviting participants to experience the other, allow their states (emotions, sensations, feelings) to change and their relationship to transform.',
+      'Sessions are free, private, confidential and available by reservation.',
+      'Each session is experimental and non-therapeutic.',
+      'You can participate alone or as a pair. Where possible, people registering alone will be paired with another participant.',
+    ] },
+  },
 }
 
 export const staticApproaches: Localized<{ title: string; paragraphs: string[] }[]> = {
@@ -119,7 +137,7 @@ export const staticApproachesConclusion: Localized<string> = {
 }
 
 export const staticExperiments = [
-  { id: '01', name: 'SYSTEMSELF.XYZ', year: 2026, href: 'https://systemself.xyz', copy: {
+  { id: '00', name: 'SYSTEM SELF.XYZ', year: 2026, href: 'https://systemself.xyz', copy: {
     fr: { format: 'Site internet, expérience relationnelle', audience: 'Privée, particuliers', paragraphs: [
       'SYSTEMSELF.XYZ invite des personnes anonymes à faire l’expérience d’une relation à travers une succession de protocoles interactifs alternatifs sans se voir ou se parler.',
       'L’interface numérique est envisagée comme un système permettant la réduction totale d’informations sensorielles émanant de signaux produits par l’autre, permettant de révéler ce qui peut apparaître et se développer dans la relation en l’absence de (re)connaissance de l’autre.',
@@ -127,22 +145,22 @@ export const staticExperiments = [
     ] },
     en: { format: 'Website, relational experience', audience: 'Private, individuals', paragraphs: [
       'SYSTEMSELF.XYZ invites anonymous participants to experience a relationship through a succession of alternative interactive protocols without seeing or speaking to each other.',
-      'The digital interface is conceived as a system that removes sensory information from signals produced by the other, revealing what may emerge and develop in a relationship without knowing or recognising them.',
+      'The digital interface is conceived as a system that completely eliminates sensory information conveyed by signals produced by the other person, revealing what can emerge and develop in a relationship without knowing or recognising the other.',
       'The experiment explores technology’s potential not only as a communication tool, but as a mediator of sensory and relational experience.',
     ] },
   } },
-  { id: '00', name: 'SYSTEMSELF.ART', year: 2026, href: 'https://systemself.art', copy: {
+  { id: '01', name: 'SYSTEM SELF.ART', year: 2026, href: 'https://systemself.art', copy: {
     fr: { format: 'Site internet, œuvre artistique sociale interactive, performance', audience: 'Publique/privée, particuliers', paragraphs: [
-      'EXPÉRIMENTATION 00 est composée de quatre interactions filmées. Des personnes appariées complètement au hasard ont été invitées à partager un moment de présence, sans échange verbal ni contact physique.',
+      'EXPÉRIMENTATION 01 est composée de quatre interactions filmées. Des personnes appariées complètement au hasard ont été invitées à partager un moment de présence, sans échange verbal ni contact physique.',
       'Dans cette expérimentation, le spectateur, loin d’être simple observateur, devient à son tour participant en évaluant les personnes observées et la connexion qui semble ou non émerger. Ses réponses sont ensuite confrontées à celles des sujets filmés.',
       'Dissimulation progressive des informations identitaires, modification des conditions d’observation et multiplication des points de vue font de cette expérimentation artistique une expérience sociale ainsi qu’un objet alternatif de recherche en sciences sociales. Cette expérimentation révèle la faillibilité de notre compréhension des autres et de leurs relations, et surtout en quoi celle-ci est extrêmement conditionnée et biaisée.',
       'Le dispositif existe sous plusieurs formes : sous une forme complètement numérique, constamment ouverte à la participation, et sous la forme d’une série de questions posées de façon interactive à plusieurs personnes dans un espace physique.',
     ] },
     en: { format: 'Website, interactive social artwork, performance', audience: 'Public/private, individuals', paragraphs: [
-      'EXPERIMENT 00 consists of four filmed interactions. Randomly paired people were invited to share a moment of presence without verbal exchange or physical contact.',
-      'The viewer becomes a participant by assessing the people observed and the connection that appears, or fails, to emerge. Their answers are then compared with those of the filmed participants.',
-      'Progressively concealing identity information, changing observation conditions and multiplying viewpoints make this artistic experiment both a social experience and an alternative object for social science research. It reveals the fallibility of our understanding of others and their relationships, and how deeply conditioned and biased it is.',
-      'The work exists in several forms: a fully digital version continually open to participation, and a series of questions presented interactively to several people in a physical space.',
+      'EXPERIMENT 01 consists of four filmed interactions. Randomly paired people were invited to share a moment of presence without verbal exchange or physical contact.',
+      'In this experiment, viewers, far from being mere observers, become participants themselves by assessing the people they observe and the connection that may or may not emerge. Their responses are then compared with those of the people filmed.',
+      'The progressive concealment of identifying information, changes in observation conditions and multiplication of perspectives make this artistic experiment both a social experience and an alternative subject of social science research. It reveals the fallibility of our understanding of others and their relationships, and, above all, how deeply conditioned and biased that understanding is.',
+      'The project exists in several forms: a fully digital version that is continually open to participation, and a series of questions presented interactively to several people in a shared physical space.',
     ] },
   } },
 ]

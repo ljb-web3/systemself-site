@@ -66,13 +66,36 @@ export function FloatingContactLeaf({ children, still }: { children: React.React
   </div>
 }
 
-export function ContactForm({ phase, status, wishes, email, message, error, onStatus, onWishes, onEmail, onMessage, onSubmit }: { phase: Phase; status: Status; wishes: ContactWish[]; email: string; message: string; error: string; onStatus: (value: Status) => void; onWishes: (value: ContactWish) => void; onEmail: (value: string) => void; onMessage: (value: string) => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
+function ContactSelection({ name, label, value, options, onChange, placeholder }: { name: string; label: string; placeholder?: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void }) {
+  const { language } = usePreferences()
+  const menu = useRef<HTMLDetailsElement>(null)
+  const close = () => { if (menu.current) { menu.current.open = false; menu.current.querySelector('summary')?.focus() } }
+  return <details className="contact-status" ref={menu} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); close() } }}>
+    <summary aria-label={`${label}${value ? ` : ${options.find(option => option.value === value)?.label}` : ''}`}>{options.find(option => option.value === value)?.label ?? placeholder ?? (language === 'fr' ? 'Sélectionner' : 'Select')}</summary>
+    <fieldset className="contact-status-options"><legend className="sr-only">{label}</legend>{options.map(option => <label key={option.value}>
+      <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} onClick={close} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); onChange(option.value); close() } }} />
+      <span>{option.label}</span>
+    </label>)}</fieldset>
+  </details>
+}
+
+function ExperimentSelections({ experiment, participation, onExperiment, onParticipation }: { experiment: string; participation: string; onExperiment: (value: string) => void; onParticipation: (value: string) => void }) {
+  const { language } = usePreferences()
+  return <>
+    <ContactSelection name="contact-experiment" label={language === 'fr' ? 'Sélectionner une expérimentation' : 'Select an experiment'} value={experiment} options={[{ value: 'hacking-connection', label: 'HACKING CONNECTION' }]} onChange={onExperiment} />
+    {experiment && <ContactSelection name="contact-participation" placeholder={language === 'fr' ? 'Vous êtes' : 'You are'} label={language === 'fr' ? 'Sélectionner Couple ou Solo' : 'Select Couple or Solo'} value={participation} options={[{ value: 'couple', label: 'Couple' }, { value: 'solo', label: 'Solo' }]} onChange={onParticipation} />}
+  </>
+}
+
+export function ContactForm({ phase, status, wishes, email, message, error, onStatus, onWishes, onEmail, onMessage, onSubmit, experiment, participation, onExperiment, onParticipation }: { phase: Phase; status: Status; wishes: ContactWish[]; email: string; message: string; error: string; onStatus: (value: Status) => void; onWishes: (value: ContactWish) => void; onEmail: (value: string) => void; onMessage: (value: string) => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void; experiment: string; participation: string; onExperiment: (value: string) => void; onParticipation: (value: string) => void }) {
   const { language } = usePreferences()
   const t = copy[language]
   return <form className="contact-form" onSubmit={onSubmit} noValidate>
     <h1>{t.title}</h1>
     <ContactStatus value={status} onChange={onStatus} invalid={Boolean(error && !status)} />
     <ContactWishes status={status} values={wishes} onChange={onWishes} invalid={Boolean(error && !wishes.length)} />
+    {status === 'other' && wishes.includes('experiment') && <ExperimentSelections experiment={experiment} participation={participation} onExperiment={onExperiment} onParticipation={onParticipation} />}
+    {(!(status === 'other' && wishes.includes('experiment')) || (experiment && participation)) && <>
     <label className="contact-email-label" htmlFor="contact-email"><span aria-hidden="true">▸</span>{t.email}</label>
     <input id="contact-email" type="email" autoComplete="email" required value={email} onChange={event => onEmail(event.target.value)} aria-invalid={Boolean(error && !email)} />
     <label className="sr-only" htmlFor="contact-message">{language === 'fr' ? 'Taper le message ici' : 'Type message here'}</label>
@@ -82,6 +105,7 @@ export function ContactForm({ phase, status, wishes, email, message, error, onSt
     </div>
     {error && <p className="contact-error" role="alert">{error}</p>}
     <button type="submit" disabled={phase === 'SENDING'}>{phase === 'SENDING' ? t.sending : phase === 'ERROR' ? t.retry : t.transmit}</button>
+    </>}
   </form>
 }
 
@@ -120,6 +144,12 @@ function useContactModel() {
   const [wishes, setWishes] = useState<ContactWish[]>([])
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
+  const [experiment, setExperiment] = useState('')
+  const [participation, setParticipation] = useState('')
+  const needsExperiment = status === 'other' && wishes.includes('experiment')
+  useEffect(() => { if (!needsExperiment) { setExperiment(''); setParticipation('') } }, [needsExperiment])
+  const changeExperiment = (value: string) => { setExperiment(value); setParticipation(''); setError('') }
+  const changeParticipation = (value: string) => { setParticipation(value); setError('') }
   const [error, setError] = useState('')
   const [received, setReceived] = useState(false)
   const [step, setStep] = useState<1 | 2 | 3>(1)
@@ -134,10 +164,11 @@ function useContactModel() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (phase === 'SENDING') return
+    if (needsExperiment && (experiment !== 'hacking-connection' || !['couple', 'solo'].includes(participation))) { setError(copy[language].required); setPhase('ERROR'); return }
     if (!status || !validWishes(status, wishes) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (mode === 'dynamic' && !message.trim())) { setError(copy[language].required); setPhase('ERROR'); setStep(!status ? 1 : !wishes.length ? 2 : 3); return }
     setError(''); setPhase('SENDING')
     try {
-      const response = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status, wishes, email, message, mode }) })
+      const response = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status, wishes, email, message, mode, ...(needsExperiment ? { experiment, participation } : {}) }) })
       if (!response.ok) { setError(response.status === 503 ? copy[language].unavailable : copy[language].failure); setPhase('ERROR'); setStep(3); return }
       setPhase('SUCCESS')
       if (motion === 'disabled') setReceived(true)
@@ -149,7 +180,7 @@ function useContactModel() {
   const changeWishes = (value: ContactWish) => { setWishes(current => current.includes(value) ? current.filter(wish => wish !== value) : [...current, value]); setError(''); setPhase('EDITING') }
   const changeEmail = (value: string) => { setEmail(value); setError(''); setPhase('EDITING') }
   const changeMessage = (value: string) => { setMessage(value); setError(''); setPhase('EDITING') }
-  return { language, phase, status, wishes, email, message, error, received, motion, step, setStep, changeStatus, changeWishes, changeEmail, changeMessage, submit, reset }
+  return { language, phase, status, wishes, email, message, error, received, motion, step, setStep, changeStatus, changeWishes, changeEmail, changeMessage, submit, reset, experiment, participation, needsExperiment, changeExperiment, changeParticipation }
 }
 
 type ContactModel = ReturnType<typeof useContactModel>
@@ -162,7 +193,7 @@ export function DynamicContact({ model }: { model: ContactModel }) {
   return <section className="contact-transmission" aria-label={copy[language].title} data-phase={phase} data-motion={motion} ref={setStage}>
     <ContactTree side="sender" received={false} />
     <div className="contact-leaf-wrap" onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false) }}>
-      <FloatingContactLeaf still={motion !== 'standard' || hovered || focused || phase === 'SENDING'}>{phase === 'SUCCESS' ? <TransmissionConfirmation onReset={reset} /> : <ContactForm phase={phase} status={status} wishes={wishes} email={email} message={message} error={error} onStatus={changeStatus} onWishes={changeWishes} onEmail={changeEmail} onMessage={changeMessage} onSubmit={submit} />}</FloatingContactLeaf>
+      <FloatingContactLeaf still={motion !== 'standard' || hovered || focused || phase === 'SENDING'}>{phase === 'SUCCESS' ? <TransmissionConfirmation onReset={reset} /> : <ContactForm experiment={model.experiment} participation={model.participation} onExperiment={model.changeExperiment} onParticipation={model.changeParticipation} phase={phase} status={status} wishes={wishes} email={email} message={message} error={error} onStatus={changeStatus} onWishes={changeWishes} onEmail={changeEmail} onMessage={changeMessage} onSubmit={submit} />}</FloatingContactLeaf>
     </div>
     <ContactTree side="receiver" received={received} />
     <TransmissionSignal active={phase === 'SUCCESS'} reduced={motion === 'reduced'} disabled={motion === 'disabled'} stage={stage} />
@@ -193,12 +224,12 @@ export function StaticContact({ model }: { model: ContactModel }) {
         </label>)}</fieldset>
         <button type="button" className="static-contact-action" disabled={!wishes.length} onClick={next}>{language === 'fr' ? 'CONTINUER' : 'CONTINUE'}</button>
       </div> : <form className="static-contact-fields" onSubmit={submit} noValidate>
-        <label htmlFor="static-contact-email">{t.email}</label>
+        <>{model.needsExperiment && <ExperimentSelections experiment={model.experiment} participation={model.participation} onExperiment={model.changeExperiment} onParticipation={model.changeParticipation} />}{(!model.needsExperiment || (model.experiment && model.participation)) && <><label htmlFor="static-contact-email">{t.email}</label>
         <input id="static-contact-email" type="email" autoComplete="email" required value={email} onChange={event => changeEmail(event.target.value)} aria-invalid={Boolean(error && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))} />
         <label htmlFor="static-contact-message">{language === 'fr' ? 'Taper le message ici' : 'Type message here'} ({t.optional})</label>
         <textarea id="static-contact-message" rows={4} maxLength={5000} value={message} onChange={event => changeMessage(event.target.value)} />
         {error && <p className="contact-error" role="alert">{error}</p>}
-        <button className="static-contact-action" type="submit" disabled={phase === 'SENDING'}>{phase === 'SENDING' ? t.sending : phase === 'ERROR' ? t.retry : t.transmit}</button>
+        <button className="static-contact-action" type="submit" disabled={phase === 'SENDING'}>{phase === 'SENDING' ? t.sending : phase === 'ERROR' ? t.retry : t.transmit}</button></>}</>
       </form>}
     </div>
   </article>

@@ -23,6 +23,11 @@
 .static-framework { font-style:italic; }
 .static-experiment-description { scroll-margin-top:2rem; }
 .static-experiment-number { color:var(--muted-foreground); }
+.static-editorial[data-content-id='ongoing'] .static-experiment-description h2 { color:var(--muted-foreground); }
+.static-participation-hint { margin:.35rem 0 0; color:var(--muted-foreground); font:400 .85rem/1.5 var(--font-sans); }
+.static-editorial[data-content-id='hacking-connection'] .editorial-paragraph { font-size:clamp(18px,1.5vw,22px); white-space:pre-line; }
+.static-editorial[data-content-id='hacking-connection'] > .editorial-paragraph + .editorial-links { margin-top:0; }
+.static-editorial[data-content-id='hacking-connection'] .static-participation-hint + .editorial-section { margin-top:clamp(80px,11dvh,184px); }
 .static-experiment-description:first-of-type { margin-top:0; }
 .static-history li:first-child { border-top:0; padding-top:0; }
 .static-experiments li:last-child { border-bottom:0; }

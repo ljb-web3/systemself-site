@@ -16,7 +16,7 @@ export function ContentView({ id, kind = 'content', animatedTitle = false, onBac
   const { language, mode } = usePreferences()
   if (!animatedTitle && mode === 'static' && kind === 'content') {
     if (id in staticContent) return <StaticContentView id={id as StaticContentId} />
-    if (id === 'experiments-active' || id === 'experiments-completed') return <StaticDescriptionsRedirect />
+    if (id === 'experiments-active' || id === 'experiments-completed') return <StaticDescriptionsRedirect active={id === 'experiments-active'} />
   }
   const t = ui[language]
   const entry = content.find(item => item.id === id)

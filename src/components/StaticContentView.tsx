@@ -12,11 +12,12 @@ import { StaticIllustration } from './StaticIllustrations'
 import { TypedText } from './TypedText'
 import { DynamicBabelTower } from './tree/DynamicBabelTower'
 
-export function StaticDescriptionsRedirect() {
+export function StaticDescriptionsRedirect({ active = false }: { active?: boolean }) {
   const { language } = usePreferences()
   const router = useRouter()
-  useEffect(() => { router.replace(staticHref('descriptions', language)) }, [language, router])
-  return <StaticContentView id="descriptions" />
+  const id = active ? 'ongoing' : 'descriptions'
+  useEffect(() => { router.replace(staticHref(id, language)) }, [id, language, router])
+  return <StaticContentView id={id} />
 }
 
 export function StaticContentView({ id, dynamic = false, onBack }: { id: StaticContentId; dynamic?: boolean; onBack?: () => void }) {
@@ -25,9 +26,10 @@ export function StaticContentView({ id, dynamic = false, onBack }: { id: StaticC
   const [motionPaused, setMotionPaused] = useState(false)
   const copy = staticContent[id][language]
   const group = staticGroups.find(group => group.root === id || group.children.includes(id)) ?? { root: id, children: [] }
-  const parent = group.root === id ? undefined : group.root
+  const parent = id === 'hacking-connection' ? 'ongoing' : group.root === id ? undefined : group.root
   const children = parent ? [] : group.children
   const inlineText = (text: string) => {
+    if (id === 'ongoing' || id === 'hacking-connection') return text.split(/(HACKING CONNECTION(?: \/ LIVE)?)/g).map((part, index) => part.startsWith('HACKING CONNECTION') ? <strong key={index}>{part}</strong> : <BrandText key={index} text={part} />)
     if (text === "L'histoire de SYSTEM SELF reste à écrire ensemble.") return <em>{text}</em>
     if (id === 'mission' || id === 'concept') return text.split(/(SYSTEM SELF)/g).map((part, index) => part === 'SYSTEM SELF' ? <strong key={index}>{part}</strong> : part)
     if (id === 'actions') return text.split(/(SYSTEM SELF|sphère publique|sphère privée|associations|institutions culturelles|chercheurs|artistes|technologistes|public sphere|private sphere|cultural institutions|researchers|artists|technologists)/g).map((part, index) => part === 'SYSTEM SELF' ? <em key={index}>{part}</em> : /^(sphère publique|sphère privée|associations|institutions culturelles|chercheurs|artistes|technologistes|public sphere|private sphere|cultural institutions|researchers|artists|technologists)$/.test(part) ? <strong key={index}>{part}</strong> : part)
@@ -82,8 +84,31 @@ export function StaticContentView({ id, dynamic = false, onBack }: { id: StaticC
       <span className="history-year">{experiment.year}</span><div className="history-detail"><h2>{experimentName(experiment.name, experiment.id)}</h2>
         <p>{experiment.copy[language].format}</p><p><a href={experiment.href} target="_blank" rel="noopener noreferrer">{experiment.name.toLowerCase()} <span aria-hidden="true">↗</span><span className="sr-only"> — {experiment.name}, {fr ? 'nouvel onglet' : 'new tab'}</span></a></p><p>{experiment.copy[language].audience}</p>
       </div>
-    </li>)}</ol>}
-    {id === 'descriptions' && [...staticExperiments].reverse().map(experiment => <section className="editorial-section static-experiment-description" id={`experiment-${experiment.id}`} key={experiment.id}>
+    </li>)}<li><span className="history-year">2027</span><div className="history-detail"><h2><Link href={staticHref('hacking-connection', language)}>{experimentName('HACKING CONNECTION', '02')}</Link></h2><p>{fr ? 'Hypnose, expérimentation sociale, technologie' : 'Hypnosis, social experimentation, technology'}</p><p>{fr ? 'Privée, publique ; particuliers' : 'Private, public; individuals'}</p></div></li></ol>}
+    {id === 'ongoing' && <section className="editorial-section static-experiment-description">
+      <h2><Link href={staticHref('hacking-connection', language)}>HACKING CONNECTION</Link></h2>
+      {paragraphs(fr ? [
+        'SYSTEM SELF s’intéresse ici à la dimension subjective et physiologique de la connexion humaine à travers les états modifiés de conscience et l’utilisation de dispositifs technologiques.',
+        'L’hypnose y est envisagée comme un moyen de moduler notre expérience subjective et d’explorer de nouvelles formes de connexion interpersonnelle. La technologie, elle, intervient comme un outil d’observation des phénomènes physiologiques qui accompagnent ces expériences.',
+        'À l’intersection de l’hypnose, de l’expérimentation sociale et de la technologie, HACKING CONNECTION se déploie sous deux formes complémentaires : PRIVATE et LIVE.',
+      ] : [
+        'SYSTEM SELF explores the subjective and physiological dimensions of human connection through altered states of consciousness and technological devices.',
+        'Hypnosis offers a way to modulate our subjective experience and explore new forms of interpersonal connection. Technology provides a tool for observing the physiological phenomena accompanying these experiences.',
+        'At the intersection of hypnosis, social experimentation and technology, HACKING CONNECTION takes two complementary forms: PRIVATE and LIVE.',
+      ])}
+    </section>}
+    {id === 'hacking-connection' && <>
+      <nav className="editorial-section editorial-links"><Link href={routes.content('contact', language)}><strong>{fr ? 'PARTICIPER À L’EXPÉRIMENTATION' : 'PARTICIPATE IN THE EXPERIMENT'}</strong><span aria-hidden="true">→</span></Link></nav>
+      <p className="static-participation-hint">{fr ? 'Sélectionner « Autre » dans le formulaire de contact.' : 'Select “Other” in the contact form.'}</p>
+      <section className="editorial-section">{paragraphs(fr ? [
+        'HACKING CONNECTION / LIVE est aussi une conférence interactive associant présentation, hypnose collective et démonstrations technologiques, pensée comme un espace de découverte et d’échange ainsi qu’une introduction aux expérimentations conduites en privé.',
+        'L’événement est ouvert à toutes et tous, en petit comité (places limitées).',
+      ] : [
+        'HACKING CONNECTION / LIVE is also an interactive conference combining a presentation, collective hypnosis and technological demonstrations: a space for discovery and discussion, and an introduction to the experiments conducted in private.',
+        'The event is open to everyone, in a small group (limited places).',
+      ])}<nav className="editorial-links"><Link href={routes.content('contact', language)}><strong>{fr ? 'S’INSCRIRE AU PROCHAIN ÉVÉNEMENT' : 'REGISTER FOR THE NEXT EVENT'}</strong><span aria-hidden="true">→</span></Link></nav></section>
+    </>}
+    {id === 'descriptions' && staticExperiments.map(experiment => <section className="editorial-section static-experiment-description" id={`experiment-${experiment.id}`} key={experiment.id}>
       <h2><span className="static-experiment-number">{fr ? 'EXPÉRIMENTATION' : 'EXPERIMENT'} {experiment.id}</span> — {inlineText(experiment.name)}</h2>{paragraphs(experiment.copy[language].paragraphs)}
     </section>)}
     {!dynamic && children.length > 0 && <nav className="editorial-section editorial-links" aria-label={fr ? 'Dans cette rubrique' : 'In this section'}>{children.map(child => <Link key={child} href={staticHref(child, language)}><strong>{staticContent[child][language].navigationLabel}</strong><span aria-hidden="true">→</span></Link>)}</nav>}

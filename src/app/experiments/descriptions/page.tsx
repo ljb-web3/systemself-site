@@ -1,7 +1,7 @@
-import { StaticContentView } from '@/components/StaticContentView'
+import { permanentRedirect } from 'next/navigation'
 
 export const metadata = { title: 'Ongoing, upcoming, completed | SYSTEM SELF' }
 
 export default function DescriptionsPage() {
-  return <StaticContentView id="descriptions" />
+  permanentRedirect('/experiments/completed')
 }

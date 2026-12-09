@@ -10,6 +10,7 @@
 .editorial-lead { max-width:28ch; margin:0 0 clamp(36px,7dvh,96px); font:400 clamp(25px,6vw,56px)/1.16 var(--font-sans); letter-spacing:-.035em; overflow-wrap:anywhere; }
 .editorial-paragraph { max-width:66ch; margin:0 0 1.5rem; font:400 clamp(16px,1.35vw,20px)/1.65 var(--font-sans); overflow-wrap:anywhere; }
 .editorial-section { margin:clamp(48px,8dvh,144px) 0 0; min-width:0; }
+.statuts-page .editorial-section > h2 { margin:0 0 1.5rem; font:500 clamp(21px,2.4vw,28px)/1.25 var(--font-sans); letter-spacing:-.025em; overflow-wrap:anywhere; }
 .action-grid { display:grid; grid-template-columns:1fr; gap:clamp(16px,3vw,32px); }
 .action-card { min-width:0; padding:clamp(18px,3vw,32px) 0; border-top:1px solid var(--border); }
 .action-number { color:var(--muted-foreground); font:400 12px/1.5 var(--font-mono); }

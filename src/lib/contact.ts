@@ -6,7 +6,7 @@ export type ContactWish = typeof wishValues[number]
 export const wishesByStatus: Record<ContactStatus, readonly ContactWish[]> = {
   'artist-researcher': ['collaboration', 'membership', 'questions'],
   organisation: ['collaboration', 'partnership', 'questions'],
-  other: ['membership', 'experiment', 'questions'],
+  other: ['experiment', 'membership', 'questions'],
 }
 
 export function validWishes(status: ContactStatus, wishes: unknown): wishes is ContactWish[] {

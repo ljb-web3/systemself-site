@@ -11,6 +11,42 @@ npm run dev
 
 Ouvrir http://localhost:3000. `npm run build` valide la compilation et les types.
 
+## Stockage des demandes de contact dans Supabase
+
+Migration : `supabase/migrations/20261209000000_create_contact_submissions.sql`.
+Sur le projet Supabase concerné, exécuter ce fichier dans le SQL Editor, ou utiliser
+`supabase link --project-ref <reference>` puis `supabase db push` avec la CLI Supabase.
+La migration doit être appliquée avant d'activer le stockage dans l'application.
+
+Configurer ces variables côté serveur, dans `.env.local` et dans l'environnement de déploiement :
+
+```dotenv
+SUPABASE_URL=https://<reference>.supabase.co
+SUPABASE_SECRET_KEY=<cle-secrete-serveur>
+```
+
+Une ancienne clé `SUPABASE_SERVICE_ROLE_KEY` est également acceptée si
+`SUPABASE_SECRET_KEY` est absente. Ne pas utiliser de préfixe `NEXT_PUBLIC_` pour ces clés.
+Voir la [documentation des clés Supabase](https://supabase.com/docs/guides/getting-started/api-keys).
+
+La table `public.contact_submissions` contient une ligne par demande : identifiant,
+date de réception, `status` (profil), `wishes` (tableau de tous les souhaits cochés),
+email, message, mode statique/dynamique, expérimentation, participation Couple/Solo
+et source. Les valeurs sont les identifiants stables du formulaire ;
+`hacking-connection` désigne HACKING CONNECTION. Les deux champs d'expérimentation
+sont obligatoires pour ce souhait et nuls pour les autres demandes.
+Des contraintes vérifient les profils, les souhaits compatibles et les formats.
+RLS est activée sans politique publique ; `anon` et `authenticated` n'ont aucun accès.
+La lecture administrative se fait depuis le tableau de bord Supabase.
+
+Avec Supabase configuré, `/api/contact` confirme uniquement les demandes enregistrées
+en base et n'appelle plus le webhook. Sans configuration Supabase, l'ancien
+`CONTACT_WEBHOOK_URL` reste utilisable. Une configuration partielle ou un échec
+d'enregistrement produit une erreur et conserve le formulaire pour réessayer.
+Cette migration ne reprend pas les anciens messages du webhook.
+
+Validation de la route sans envoi réel : `node --test scripts/test-contact.cjs`.
+
 Sous Windows, le script `dev` charge `scripts/watchpack-root-fix.cjs`. Next.js 16.4.6 transmet le dossier du projet comme chemin « missing » à Watchpack, ce qui lui fait analyser le parent `C:\`. Le correctif retire cette seule entrée redondante ; les fichiers de configuration et le projet restent surveillés. `turbopack.root` est fixé au dossier contenant `next.config.ts`, sans chemin absolu propre à une machine.
 
 ## Structure

@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { BlogView } from '@/components/BlogView'
 import { ContentView } from '@/components/ContentView'
 import { ModeView } from '@/components/ModeView'
@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ segments:
 
 export default async function Page({ params }: { params: Promise<{ segments: string[] }> }) {
   const { segments } = await params
+  if (segments.join('/') === 'experimentations/descriptions') permanentRedirect('/experimentations/terminees')
   const route = resolveRoute(`/${segments.join('/')}`)
   if (!route) notFound()
   switch (route.kind) {
