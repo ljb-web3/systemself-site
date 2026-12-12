@@ -89,7 +89,7 @@ export function StaticContentView({ id, dynamic = false, onBack }: { id: StaticC
       <h2><Link href={staticHref('hacking-connection', language)}>HACKING CONNECTION</Link></h2>
       {paragraphs(fr ? [
         'SYSTEM SELF s’intéresse ici à la dimension subjective et physiologique de la connexion humaine à travers les états modifiés de conscience et l’utilisation de dispositifs technologiques.',
-        "L’hypnose y est envisagée comme un moyen de moduler notre expérience subjective et d’explorer de nouvelles formes de connexion interpersonnelle. La technologie, elle, intervient dans la captation de biosignaux qui vont constituer le coeur de l'expérience."",
+        "L’hypnose y est envisagée comme un moyen de moduler notre expérience subjective et d’explorer de nouvelles formes de connexion interpersonnelle. La technologie, elle, intervient dans la captation de biosignaux qui vont constituer le coeur de l'expérience.",
         'À l’intersection de l’hypnose, de l’expérimentation sociale et de la technologie, HACKING CONNECTION se déploie sous deux formes complémentaires : PRIVATE et LIVE.',
       ] : [
         'SYSTEM SELF explores the subjective and physiological dimensions of human connection through altered states of consciousness and technological devices.',
